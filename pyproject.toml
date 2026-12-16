@@ -9,7 +9,7 @@ description = "Turn a product photo and its real height into a true-to-size 3D m
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["numpy>=2"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.8"]
