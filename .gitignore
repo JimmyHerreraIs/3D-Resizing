@@ -1,0 +1,35 @@
+# Private material: reports, references and personal photos never enter the repository
+temporal/
+referencia/
+mis-fotos/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local tooling
+.claude/
+CLAUDE.md
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Node
+node_modules/
+
+# Generated models
+out/
+*.glb
+*.usdz
