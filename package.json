@@ -1,0 +1,8 @@
+{
+  "name": "3d-resizing-tools",
+  "private": true,
+  "description": "External tools that the Python package runs as separate programs",
+  "dependencies": {
+    "sculta-3d": "0.4.7"
+  }
+}
