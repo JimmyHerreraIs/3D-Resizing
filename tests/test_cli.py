@@ -21,7 +21,7 @@ def mask_with_handle():
 
 def use_mask(monkeypatch, mask):
     """Replace background removal, so the tests need no model or photo."""
-    monkeypatch.setattr(cli, "silhouette_from_photo", lambda photo: mask)
+    monkeypatch.setattr(cli, "silhouette_from_photo", lambda photo, report: mask)
 
 
 def test_photo_and_height_give_a_model(monkeypatch, tmp_path, capsys):
@@ -38,7 +38,8 @@ def test_photo_and_height_give_a_model(monkeypatch, tmp_path, capsys):
 def test_the_slow_step_is_announced_before_it_starts(monkeypatch, capsys):
     seen = []
 
-    def slow_step(photo):
+    def slow_step(photo, report):
+        report("Removing the background...")
         seen.append(capsys.readouterr().err)  # what was printed up to this moment
         raise BackgroundError("stop here")
 
@@ -46,7 +47,7 @@ def test_the_slow_step_is_announced_before_it_starts(monkeypatch, capsys):
 
     cli.main(["vase.png", "--height", "300"])
 
-    assert "several minutes" in seen[0]
+    assert "Removing the background" in seen[0]
 
 
 def test_an_object_that_is_not_round_is_refused(monkeypatch, tmp_path, capsys):

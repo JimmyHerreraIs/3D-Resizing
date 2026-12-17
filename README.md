@@ -26,16 +26,16 @@ pip install -e ".[photo]"
 resizing3d vase.jpg --height 300
 ```
 
-This writes `vase.glb` at real size. The photo extra is heavy (about 500 MB),
-and the first run downloads the background model once. That first run can take
-several minutes. Your photos stay on your computer.
+This writes `vase.glb` at real size and prints each step while it works. The
+background model is included, and your photos stay on your computer.
 
 **For a good result:** an object that is the same all around, a plain
 contrasting background, soft light without hard shadows, the camera level with
 the middle of the object and far away using zoom.
 
 **Current limits:** round objects only, no colour or relief, and the top is
-closed.
+closed. One front photo cannot show depth, so a flat or pierced object (a ring
+shaped vase, for example) comes out as a solid round one.
 
 ## Roadmap
 
@@ -51,7 +51,8 @@ closed.
 
 Background removal by [LayerKit](https://github.com/JimmyHerreraIs/layerkit).
 Solids built by [Sculta](https://github.com/wrong-nebula/sculta) (GPL-3.0),
-run as a separate program.
+run as a separate program. Background model: [U²-Net-p](src/resizing3d/models/)
+by Xuebin Qin et al. (Apache-2.0).
 
 ## Contributing
 

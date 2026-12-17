@@ -27,16 +27,18 @@ pip install -e ".[photo]"
 resizing3d florero.jpg --height 300
 ```
 
-Esto genera `florero.glb` a tamaño real. El extra de fotos es pesado (unos
-500 MB) y la primera vez descarga el modelo que quita el fondo. Esa primera
-ejecución puede tardar varios minutos. Tus fotos no salen de tu computadora.
+Esto genera `florero.glb` a tamaño real y muestra cada paso mientras trabaja.
+El modelo que quita el fondo viene incluido y tus fotos no salen de tu
+computadora.
 
 **Para un buen resultado:** un objeto igual por todos lados, fondo liso que
 contraste, luz suave sin sombras duras, y la cámara a la altura de la mitad del
 objeto, de lejos y con zoom.
 
 **Límites actuales:** solo objetos redondos, sin color ni relieve, y la parte
-de arriba queda cerrada.
+de arriba queda cerrada. Una foto de frente no muestra la profundidad, así que
+un objeto plano o con hueco (un florero en forma de aro, por ejemplo) sale como
+uno redondo y macizo.
 
 ## Hoja de ruta
 
@@ -52,7 +54,8 @@ de arriba queda cerrada.
 
 El fondo lo quita [LayerKit](https://github.com/JimmyHerreraIs/layerkit).
 Los sólidos los construye [Sculta](https://github.com/wrong-nebula/sculta)
-(GPL-3.0), que corre como programa aparte.
+(GPL-3.0), que corre como programa aparte. Modelo que quita el fondo:
+[U²-Net-p](src/resizing3d/models/), de Xuebin Qin y otros (Apache-2.0).
 
 ## Contribuir
 
