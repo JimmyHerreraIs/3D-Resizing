@@ -26,6 +26,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     output = args.output or Path(f"{args.photo.stem}.glb")
 
+    # Printed before the slow step, so the command never looks frozen. It goes to
+    # standard error to keep standard output for the result.
+    print(
+        "Removing the background... the first run can take several minutes.",
+        file=sys.stderr,
+        flush=True,
+    )
     try:
         mask = silhouette_from_photo(args.photo)
         if not is_round(mask) and not args.force:

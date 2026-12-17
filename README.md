@@ -27,8 +27,8 @@ resizing3d vase.jpg --height 300
 ```
 
 This writes `vase.glb` at real size. The photo extra is heavy (about 500 MB),
-and the first run downloads the background model once. Your photos stay on your
-computer.
+and the first run downloads the background model once. That first run can take
+several minutes. Your photos stay on your computer.
 
 **For a good result:** an object that is the same all around, a plain
 contrasting background, soft light without hard shadows, the camera level with

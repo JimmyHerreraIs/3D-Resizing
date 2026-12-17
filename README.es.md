@@ -28,8 +28,8 @@ resizing3d florero.jpg --height 300
 ```
 
 Esto genera `florero.glb` a tamaño real. El extra de fotos es pesado (unos
-500 MB) y la primera vez descarga el modelo que quita el fondo. Tus fotos no
-salen de tu computadora.
+500 MB) y la primera vez descarga el modelo que quita el fondo. Esa primera
+ejecución puede tardar varios minutos. Tus fotos no salen de tu computadora.
 
 **Para un buen resultado:** un objeto igual por todos lados, fondo liso que
 contraste, luz suave sin sombras duras, y la cámara a la altura de la mitad del

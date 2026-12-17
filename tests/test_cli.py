@@ -35,6 +35,20 @@ def test_photo_and_height_give_a_model(monkeypatch, tmp_path, capsys):
     assert "300 mm high, 150 mm wide" in capsys.readouterr().out
 
 
+def test_the_slow_step_is_announced_before_it_starts(monkeypatch, capsys):
+    seen = []
+
+    def slow_step(photo):
+        seen.append(capsys.readouterr().err)  # what was printed up to this moment
+        raise BackgroundError("stop here")
+
+    monkeypatch.setattr(cli, "silhouette_from_photo", slow_step)
+
+    cli.main(["vase.png", "--height", "300"])
+
+    assert "several minutes" in seen[0]
+
+
 def test_an_object_that_is_not_round_is_refused(monkeypatch, tmp_path, capsys):
     use_mask(monkeypatch, mask_with_handle())
     output = tmp_path / "mug.glb"
