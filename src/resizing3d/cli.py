@@ -12,6 +12,15 @@ EXIT_ERROR = 1
 EXIT_NOT_ROUND = 3
 
 
+def report(message: str) -> None:
+    """Say what is happening now, so a slow step never looks frozen.
+
+    Progress goes to standard error to keep standard output for the result, and
+    is flushed so it appears before the step starts.
+    """
+    print(message, file=sys.stderr, flush=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="resizing3d",
@@ -27,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     output = args.output or Path(f"{args.photo.stem}.glb")
 
     try:
-        mask = silhouette_from_photo(args.photo)
+        mask = silhouette_from_photo(args.photo, report)
         if not is_round(mask) and not args.force:
             print(
                 "This object does not look round (handle, legs or asymmetry), so the model "
@@ -35,6 +44,7 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return EXIT_NOT_ROUND
+        report("Measuring the outline and building the model...")
         build_glb(measure_profile(mask), args.height, output)
     except (BackgroundError, ShapeError, ValueError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
@@ -44,4 +54,5 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Saved {output}: {height:.0f} mm high, {width:.0f} mm wide")
     # Always say how the model was made and what it cannot show.
     print("Route: measured outline, no AI shape. No colour or relief; the top is closed.")
+    print("Assumes it is round seen from above: flat or pierced objects come out solid.")
     return 0

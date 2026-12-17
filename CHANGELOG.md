@@ -10,3 +10,6 @@ the project uses [Semantic Versioning](https://semver.org/).
 - Radius profile measurement of round objects.
 - True-to-size GLB export with Sculta.
 - `resizing3d` command: one photo and a height into a GLB, using LayerKit.
+- A progress message before each step.
+- Background removal runs U²-Net-p directly with ONNX Runtime, so the first run
+  no longer spends minutes preparing unused libraries.

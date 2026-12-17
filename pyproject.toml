@@ -16,9 +16,10 @@ resizing3d = "resizing3d.cli:main"
 
 [project.optional-dependencies]
 photo = [
-    "layerkit[rembg] @ git+https://github.com/JimmyHerreraIs/layerkit.git@d298655715e29009ea7879b48741020e52c955ac",
+    "onnxruntime>=1.18",
+    "layerkit @ git+https://github.com/JimmyHerreraIs/layerkit.git@d298655715e29009ea7879b48741020e52c955ac",
 ]
-dev = ["pytest>=8", "ruff>=0.8"]
+dev = ["pillow>=10.3", "pytest>=8", "ruff>=0.8"]
 
 [tool.hatch.metadata]
 # LayerKit is installed from a pinned Git commit.

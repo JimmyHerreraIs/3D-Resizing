@@ -1,0 +1,8 @@
+# Background removal model
+
+`u2netp.onnx` (4.5 MB) is U²-Net-p.
+
+- Authors: Xuebin Qin et al., https://github.com/xuebinqin/U-2-Net
+- License: Apache-2.0, full text in [LICENSE](LICENSE)
+- Downloaded from: https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx
+- SHA-256: `309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8`
