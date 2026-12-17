@@ -9,3 +9,4 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 - Radius profile measurement of round objects.
 - True-to-size GLB export with Sculta.
+- `resizing3d` command: one photo and a height into a GLB, using LayerKit.

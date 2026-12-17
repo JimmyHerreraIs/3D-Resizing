@@ -4,8 +4,8 @@ Turn a product photo and its real height into a true-to-size 3D model.
 
 English · [Español](README.es.md)
 
-> **Status: in development.** There is no usable release yet. The first goal is
-> v0.1: one photo of a round object becomes a closed GLB mesh at real scale.
+> **Status: in development.** No release yet. v0.1 turns one photo of a round
+> object into a closed GLB mesh at real scale.
 
 ## The problem
 
@@ -13,6 +13,29 @@ A shop wants customers to see a vase or a bottle on their own table before
 buying. Hand-made 3D models are expensive, and generative models invent the
 shape and the size. Round objects can simply be measured: the outline in a
 photo plus one real dimension describes the whole shape.
+
+## Quick start
+
+You need Python 3.11+, Node.js 18+ and Git.
+
+```bash
+git clone https://github.com/JimmyHerreraIs/3D-Resizing.git
+cd 3D-Resizing
+npm ci --ignore-scripts
+pip install -e ".[photo]"
+resizing3d vase.jpg --height 300
+```
+
+This writes `vase.glb` at real size. The photo extra is heavy (about 500 MB),
+and the first run downloads the background model once. Your photos stay on your
+computer.
+
+**For a good result:** an object that is the same all around, a plain
+contrasting background, soft light without hard shadows, the camera level with
+the middle of the object and far away using zoom.
+
+**Current limits:** round objects only, no colour or relief, and the top is
+closed.
 
 ## Roadmap
 
@@ -23,6 +46,12 @@ photo plus one real dimension describes the whole shape.
 | v0.3 | Boxes and product labels |
 | v0.4 | Surface relief described by a vision model |
 | v0.5 | Free-form objects through a generative model |
+
+## Credits
+
+Background removal by [LayerKit](https://github.com/JimmyHerreraIs/layerkit).
+Solids built by [Sculta](https://github.com/wrong-nebula/sculta) (GPL-3.0),
+run as a separate program.
 
 ## Contributing
 
