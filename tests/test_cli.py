@@ -1,0 +1,68 @@
+import sys
+
+import numpy as np
+import pytest
+
+from resizing3d import cli
+from resizing3d.background import BackgroundError, silhouette_from_photo
+
+
+def round_mask():
+    mask = np.zeros((200, 200), dtype=bool)
+    mask[20:180, 60:140] = True
+    return mask
+
+
+def mask_with_handle():
+    mask = round_mask()
+    mask[60:120, 160:175] = True
+    return mask
+
+
+def use_mask(monkeypatch, mask):
+    """Replace background removal, so the tests need no model or photo."""
+    monkeypatch.setattr(cli, "silhouette_from_photo", lambda photo: mask)
+
+
+def test_photo_and_height_give_a_model(monkeypatch, tmp_path, capsys):
+    use_mask(monkeypatch, round_mask())
+    output = tmp_path / "vase.glb"
+
+    code = cli.main(["vase.png", "--height", "300", "-o", str(output)])
+
+    assert code == 0
+    assert output.is_file()
+    assert "300 mm high, 150 mm wide" in capsys.readouterr().out
+
+
+def test_an_object_that_is_not_round_is_refused(monkeypatch, tmp_path, capsys):
+    use_mask(monkeypatch, mask_with_handle())
+    output = tmp_path / "mug.glb"
+
+    code = cli.main(["mug.png", "--height", "90", "-o", str(output)])
+
+    assert code == cli.EXIT_NOT_ROUND
+    assert not output.exists()
+    assert "--force" in capsys.readouterr().err
+
+
+def test_force_builds_it_anyway(monkeypatch, tmp_path):
+    use_mask(monkeypatch, mask_with_handle())
+    output = tmp_path / "mug.glb"
+
+    assert cli.main(["mug.png", "--height", "90", "-o", str(output), "--force"]) == 0
+    assert output.is_file()
+
+
+def test_a_wrong_height_is_reported(monkeypatch, capsys):
+    use_mask(monkeypatch, round_mask())
+
+    assert cli.main(["vase.png", "--height", "-1"]) == cli.EXIT_ERROR
+    assert "positive" in capsys.readouterr().err
+
+
+def test_missing_layerkit_is_explained(monkeypatch):
+    monkeypatch.setitem(sys.modules, "layerkit", None)  # makes the import fail
+
+    with pytest.raises(BackgroundError, match="pip install"):
+        silhouette_from_photo("vase.png")
