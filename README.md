@@ -40,7 +40,8 @@ This writes a folder `vase/` at real size and prints each step while it works:
 
 The folder also keeps a copy of your photo. Use `-o folder` to choose the folder.
 
-To look at the result, run `resizing3d view vase`: it opens a page in your browser
+When the model is ready the tool asks if you want to see it now (Enter means yes;
+`--view` skips the question). To look at it later, run `resizing3d view vase`: it opens a page in your browser
 with the photo and the model side by side, to rotate and zoom. The page is served
 only on your computer (`127.0.0.1`) and works offline. Press Ctrl+C to stop it. The
 background model is included, and your photos stay on your computer.

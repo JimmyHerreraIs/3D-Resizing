@@ -43,7 +43,9 @@ trabaja:
 La carpeta también guarda una copia de tu foto. Usa `-o carpeta` para elegir la
 carpeta.
 
-Para ver el resultado, ejecuta `resizing3d view florero`: abre en tu navegador una
+Cuando el modelo está listo, la herramienta pregunta si quieres verlo ahora (Enter
+es que sí; `--view` evita la pregunta). Para verlo después, ejecuta
+`resizing3d view florero`: abre en tu navegador una
 página con la foto y el modelo lado a lado, para girar y acercar. La página solo se
 sirve en tu computadora (`127.0.0.1`) y funciona sin internet. Ctrl+C la detiene.
 El modelo que quita el fondo viene incluido y tus fotos no salen de tu

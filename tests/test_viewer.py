@@ -5,7 +5,7 @@ import urllib.request
 import numpy as np
 import pytest
 
-from resizing3d import cli
+from resizing3d import cli, viewer
 from resizing3d.background import Cutout
 from resizing3d.profile import measure_profile
 from resizing3d.shape import build_model
@@ -92,8 +92,10 @@ def test_a_model_without_a_photo_still_shows(tmp_path):
 def test_a_folder_without_a_model_is_explained(tmp_path):
     with pytest.raises(ViewerError, match="Make one first"):
         build_page(tmp_path)
-    with pytest.raises(ViewerError, match="not a folder"):
+    with pytest.raises(ViewerError, match="does not exist"):
         build_page(tmp_path / "missing")
+    with pytest.raises(ViewerError, match="is a file"):
+        build_page(model_folder(tmp_path) / "vase.glb")
 
 
 def test_the_view_command_reaches_the_viewer(monkeypatch, tmp_path):
@@ -116,3 +118,27 @@ def test_a_conversion_keeps_a_copy_of_the_photo_for_the_viewer(monkeypatch, tmp_
     assert cli.main([str(photo), "--height", "300", "-o", str(tmp_path / "vase")]) == 0
 
     assert (tmp_path / "vase" / "vase-photo.jpg").read_bytes() == b"photo bytes"
+
+
+def test_a_folder_with_spaces_typed_without_quotes_still_opens(monkeypatch, tmp_path):
+    folder = tmp_path / "Captura de pantalla 2026"
+    folder.mkdir()
+    opened = []
+    monkeypatch.setattr(viewer, "serve", lambda path, *args: opened.append(path))
+
+    # PowerShell hands over one word per space.
+    assert viewer.main([str(tmp_path / "Captura"), "de", "pantalla", "2026"]) == 0
+
+    assert opened == [folder]
+
+
+def test_a_missing_folder_with_spaces_suggests_the_quotes(tmp_path, capsys):
+    assert viewer.main(["no", "such", "folder"]) == 1
+
+    assert 'in quotes: resizing3d view "no such folder"' in capsys.readouterr().err
+
+
+def test_a_missing_folder_says_it_does_not_exist(capsys):
+    assert viewer.main(["botella", "--no-browser"]) == 1
+
+    assert "botella does not exist" in capsys.readouterr().err
