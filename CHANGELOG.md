@@ -5,6 +5,17 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The model is now built and written by the project itself, so Node.js and the
+  Sculta program are no longer needed. Sizes and triangle counts match v0.1.0 and
+  the files pass the Khronos glTF validator without errors or warnings.
+- The colour of the photo is stored in linear light, as glTF expects.
+
+### Removed
+
+- The dependency on Sculta (GPL-3.0), `package.json` and the Node.js steps in CI.
+
 ## [0.1.0] - 2026-12-17
 
 First release: one photo of a round object and its real height become a
