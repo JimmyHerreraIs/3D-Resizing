@@ -221,3 +221,52 @@ def write_glb(
         file.write(struct.pack("<II", len(text), 0x4E4F534A) + text)  # JSON chunk
         file.write(struct.pack("<II", len(binary), 0x004E4942) + binary)  # BIN chunk
     return out
+
+
+def write_stl(path: Path, vertices_mm: np.ndarray, triangles: np.ndarray) -> Path:
+    """Write the mesh as a binary STL, in millimetres and standing up (Z is vertical).
+
+    Slicers expect Z up and millimetres, while the mesh uses Y up. Turning the model a
+    quarter turn around X puts the base on the bed: (x, y, z) becomes (x, -z, y).
+    """
+    standing = np.column_stack([vertices_mm[:, 0], -vertices_mm[:, 2], vertices_mm[:, 1]])
+    corners = standing[triangles].astype("<f4")  # (faces, 3 corners, xyz)
+    normal = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    length = np.linalg.norm(normal, axis=1)[:, None]
+    normal = np.divide(normal, length, out=np.zeros_like(normal), where=length > 0)
+    # One record per face: the normal, the three corners (12 floats) and 2 spare bytes.
+    record = np.zeros(len(triangles), dtype=[("data", "<f4", 12), ("spare", "<u2")])
+    record["data"] = np.concatenate([normal, corners.reshape(-1, 9)], axis=1)
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("wb") as file:
+        file.write(b"resizing3d".ljust(80, b" "))
+        file.write(struct.pack("<I", len(triangles)))
+        file.write(record.tobytes())
+    return out
+
+
+def write_obj(
+    path: Path,
+    vertices_mm: np.ndarray,
+    normals: np.ndarray,
+    triangles: np.ndarray,
+    colour: tuple[float, float, float] | None = None,
+) -> Path:
+    """Write the mesh as an OBJ (Y up, in metres) and, with a colour, its .mtl file.
+
+    Metres are what Blender and most editors assume, so the model opens at real size.
+    """
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    lines = ["# resizing3d, metres, Y up"]
+    if colour is not None:
+        material = out.with_suffix(".mtl")
+        material.write_text("newmtl photo\nKd {:.4f} {:.4f} {:.4f}\n".format(*colour), "utf-8")
+        lines += [f"mtllib {material.name}", "usemtl photo"]
+    lines += [f"v {x:.6f} {y:.6f} {z:.6f}" for x, y, z in vertices_mm / 1000]
+    lines += [f"vn {x:.5f} {y:.5f} {z:.5f}" for x, y, z in normals]
+    # Faces name a position and a normal by number, counting from 1.
+    lines += [f"f {a}//{a} {b}//{b} {c}//{c}" for a, b, c in triangles.astype(int) + 1]
+    out.write_text("\n".join(lines) + "\n", "utf-8")
+    return out

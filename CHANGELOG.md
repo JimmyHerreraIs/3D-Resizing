@@ -21,6 +21,11 @@ the project uses [Semantic Versioning](https://semver.org/).
   `--height` it asks for the height in the terminal (a comma works as a decimal
   point). A picked photo gets its model saved next to it.
 
+- Each run writes a folder with the model as GLB, OBJ (with its material) and STL,
+  all at real size. `-o` now names that folder instead of a GLB file. The STL stands
+  up (Z vertical) in millimetres so a slicer prints it as it is; GLB and OBJ are in
+  metres.
+
 ### Removed
 
 - The dependency on Sculta (GPL-3.0), `package.json` and the Node.js steps in CI.

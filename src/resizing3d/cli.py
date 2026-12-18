@@ -7,8 +7,13 @@ from pathlib import Path
 from resizing3d.background import BackgroundError, silhouette_from_photo
 from resizing3d.profile import is_round, measure_profile
 from resizing3d.prompts import PromptError, ask_height, pick_photo
-from resizing3d.shape import ShapeError, build_glb, glb_size
+from resizing3d.shape import ShapeError, build_model, glb_size
 
+FILE_USES = {
+    "glb": "for the web and augmented reality (metres)",
+    "obj": "to edit in Blender or other programs (metres)",
+    "stl": "to 3D print (millimetres, standing up)",
+}
 EXIT_ERROR = 1
 EXIT_NOT_ROUND = 3
 
@@ -40,7 +45,7 @@ def main(argv: list[str] | None = None) -> int:
         "-o",
         "--output",
         type=Path,
-        help="GLB to write (default: <photo>.glb, next to a picked photo)",
+        help="folder for the model files (default: named after the photo, next to a picked one)",
     )
     parser.add_argument(
         "--hollow",
@@ -60,9 +65,9 @@ def main(argv: list[str] | None = None) -> int:
                 report("No photo chosen, nothing to do.")
                 return 0
             # The person did not type a path, so the result goes where they can find it.
-            default_output = photo.with_suffix(".glb")
+            default_output = photo.with_suffix("")
         else:
-            default_output = Path(f"{photo.stem}.glb")
+            default_output = Path(photo.stem)
         if height_mm is None:
             height_mm = ask_height()
     except PromptError as error:
@@ -81,13 +86,15 @@ def main(argv: list[str] | None = None) -> int:
             )
             return EXIT_NOT_ROUND
         report("Measuring the outline and building the model...")
-        build_glb(measure_profile(mask), height_mm, output, cutout.colour, args.hollow)
+        files = build_model(measure_profile(mask), height_mm, output, cutout.colour, args.hollow)
     except (BackgroundError, ShapeError, ValueError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return EXIT_ERROR
 
-    width, height, _ = (side * 1000 for side in glb_size(output))
-    print(f"Saved {output}: {height:.0f} mm high, {width:.0f} mm wide")
+    width, height, _ = (side * 1000 for side in glb_size(files["glb"]))
+    print(f"Saved in {files['glb'].parent}: {height:.0f} mm high, {width:.0f} mm wide")
+    for kind, use in FILE_USES.items():
+        print(f"  {files[kind].name}  {use}")
     # Always say how the model was made and what it cannot show.
     body = (
         "solid, the top is closed"

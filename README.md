@@ -30,7 +30,15 @@ better inside a virtual environment.
 Or run `resizing3d` alone: a window asks for the photo, the terminal asks for the
 height, and the model is saved next to the photo.
 
-This writes `vase.glb` at real size and prints each step while it works. The
+This writes a folder `vase/` at real size and prints each step while it works:
+
+| File | For |
+|---|---|
+| `vase.glb` | the web and augmented reality (metres) |
+| `vase.obj` (and `vase.mtl`) | editing in Blender or other programs (metres) |
+| `vase.stl` | 3D printing (millimetres, standing up) |
+
+Use `-o folder` to choose the folder. The
 background model is included, and your photos stay on your computer.
 
 For a bottle, a vase or a cup, add `--hollow 2.5` to get walls 2.5 mm thick, a
