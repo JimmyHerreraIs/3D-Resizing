@@ -4,9 +4,9 @@ Convierte la foto de un producto y su altura real en un modelo 3D a tamaño real
 
 [English](README.md) · Español
 
-> **Estado: v0.1.0.** La foto de un objeto redondo y su altura real se
-> convierten en una malla GLB a escala real. Mira los
-> [límites conocidos](CHANGELOG.md).
+> **Estado: v0.2.0.** Una herramienta local: un comando para instalar, un selector
+> de archivos, el modelo en GLB, OBJ y STL a tamaño real, y una página local para
+> verlo. Mira los [límites conocidos](CHANGELOG.md).
 
 ## El problema
 
@@ -29,52 +29,79 @@ resizing3d florero.jpg --height 300
 mejor dentro de un entorno virtual.
 
 O ejecuta solo `resizing3d`: una ventana te pide la foto, la terminal te pide la
-altura y el modelo se guarda junto a la foto.
+altura (en milímetros: 30 cm es 300) y el modelo se guarda junto a la foto. Tus
+fotos no salen de tu computadora.
 
-Esto genera una carpeta `florero/` a tamaño real y muestra cada paso mientras
-trabaja:
+## Comandos
 
-| Archivo | Sirve para |
+| Comando | Qué hace |
 |---|---|
-| `florero.glb` | la web y la realidad aumentada (metros) |
-| `florero.obj` (y `florero.mtl`) | editar en Blender u otros programas (metros) |
-| `florero.stl` | imprimir en 3D (milímetros, de pie) |
+| `resizing3d foto.jpg --height 300` | Crea el modelo en una carpeta con el nombre de la foto |
+| `resizing3d` | Lo mismo, pero eliges la foto en una ventana y escribes la altura |
+| `--hollow 2.5` | Un recipiente: paredes de 2,5 mm, fondo y la boca abierta (botella, florero, vaso). Sin esto el modelo es macizo |
+| `-o carpeta` | Elige la carpeta para los archivos |
+| `--view` | Abre el modelo en tu navegador al terminar (si no, te pregunta) |
+| `resizing3d view carpeta` | Mira un modelo terminado en tu navegador |
+| `resizing3d last` | Vuelve a ver el último modelo, sin escribir su carpeta |
 
-La carpeta también guarda una copia de tu foto. Usa `-o carpeta` para elegir la
-carpeta.
+## Qué obtienes
+
+La herramienta escribe una carpeta (`florero/`) con el mismo modelo en varios
+formatos. Todos están a tamaño real.
+
+| Archivo | Unidades | Para qué sirve | Dónde se puede usar |
+|---|---|---|---|
+| `florero.glb` | metros | La web y la realidad aumentada | Páginas web y tiendas (`<model-viewer>`, Three.js, medios 3D de Shopify), realidad aumentada en Android (Google Scene Viewer), Blender, Godot |
+| `florero.obj` + `florero.mtl` | metros | Editar la forma y el color | Blender, MeshLab, Maya, 3ds Max, Cinema 4D, ZBrush |
+| `florero.stl` | milímetros, de pie | Imprimir en 3D | Laminadores como PrusaSlicer, Cura, Bambu Studio y OrcaSlicer. No lleva color |
+| `florero-photo.*` | | Una copia de tu foto, que se muestra junto al modelo | El visor |
+| `model.json` | | El contorno medido en números (nunca la foto), para cambiar la altura después | El botón **Volver a generar** del visor |
+
+**Previstos para la v0.3** (todavía no existen):
+
+| Archivo | Para qué sirve | Dónde se puede usar |
+|---|---|---|
+| `florero.3mf` | Imprimir en 3D, mejor que el STL: conserva los milímetros y el color | PrusaSlicer, Cura, Bambu Studio, OrcaSlicer, 3D Builder de Windows |
+| `florero.svg` y `florero.dxf` | El contorno plano a tamaño real: corte láser, CNC, plantillas, un boceto para CAD | Inkscape, Illustrator, LightBurn, AutoCAD, LibreCAD, Fusion |
+
+Las listas nombran programas que leen estos formatos. Los archivos se comprobaron
+con el validador de glTF de Khronos y con `trimesh`; todavía no se abrieron a mano
+en cada programa. La realidad aumentada en iPhone necesita USDZ, que llegará con la
+demo web.
+
+## Míralo en tu navegador
 
 Cuando el modelo está listo, la herramienta pregunta si quieres verlo ahora (Enter
-es que sí; `--view` evita la pregunta). Para verlo después, ejecuta
-`resizing3d view florero`: abre en tu navegador una
-página con la foto y el modelo lado a lado, para girar y acercar. La página solo se
-sirve en tu computadora (`127.0.0.1`) y funciona sin internet. Ctrl+C la detiene.
+es que sí). Después, `resizing3d view florero` abre una página con la foto y el
+modelo lado a lado, para girar y acercar. La página solo se sirve en tu computadora
+(`127.0.0.1`) y funciona sin internet. Ctrl+C la detiene.
 
-¿Lo detuviste con Ctrl+C y quieres volver a verlo? `resizing3d last` abre el último
-modelo que hiciste o miraste, con su última altura, sin escribir la carpeta ni
-convertir la foto otra vez. La herramienta recuerda solo esa ruta, en un archivo
-pequeño de tu carpeta de ajustes (`%LOCALAPPDATA%\resizing3d` en Windows); no se
-envía a ningún lado.
+¿Lo detuviste y quieres volver a verlo? `resizing3d last` abre el último modelo que
+hiciste o miraste, con su última altura, sin escribir la carpeta y sin convertir la
+foto otra vez. La herramienta recuerda solo esa ruta, en un archivo pequeño de tu
+carpeta de ajustes (`%LOCALAPPDATA%\resizing3d` en Windows); no se envía a ningún
+lado. Abrir un modelo solo lo muestra: no cambia nada.
+
+## Cambiar la altura
 
 ¿Escribiste mal la altura? Bajo la foto, la página muestra la altura actual. Escribe
 una nueva, elige mm, cm, m o in y pulsa **Volver a generar**: el GLB, el OBJ y el STL
-se construyen de nuevo con esa altura, sin elegir otra vez la foto. Un modelo hueco
-conserva el grosor de sus paredes en milímetros: un objeto más alto es más alto, no
-más grueso. Funciona porque cada carpeta guarda `model.json`, el contorno medido en
-números (nunca la foto); las carpetas hechas antes de esto se abren sin esa caja.
-El modelo que quita el fondo viene incluido y tus fotos no salen de tu
-computadora.
+se construyen de nuevo con esa altura, sin elegir otra vez la foto. Esto **reemplaza**
+los archivos: la altura anterior no se conserva, así que copia la carpeta antes si
+quieres tener las dos. Un modelo hueco conserva el grosor de sus paredes en
+milímetros: un objeto más alto es más alto, no más grueso. Las carpetas hechas antes
+de esta función se abren sin esa caja.
 
-Para una botella, un florero o un vaso, agrega `--hollow 2.5` y tendrá paredes
-de 2,5 mm, fondo y la boca abierta. Sin esa opción el modelo es macizo.
+## Para un buen resultado
 
-**Para un buen resultado:** un objeto igual por todos lados, fondo liso que
-contraste y sin marcos ni bordes, luz suave sin sombras duras, y la cámara a la altura de la mitad del
-objeto, de lejos y con zoom.
+Un objeto igual por todos lados, fondo liso que contraste y sin marcos ni bordes,
+luz suave sin sombras duras, y la cámara a la altura de la mitad del objeto, de lejos
+y con zoom.
 
-**Límites actuales:** solo objetos redondos, un solo color liso (el color
-mediano de la foto, sin etiquetas ni estampados), sin relieve, y la parte de
-arriba queda cerrada salvo que uses `--hollow`. Una foto de frente no muestra la profundidad, así que
-un objeto plano o con hueco (un florero en forma de aro, por ejemplo) sale como
+**Límites actuales:** solo objetos redondos, un solo color liso (el color mediano de
+la foto, sin etiquetas ni estampados), sin relieve, y la parte de arriba queda
+cerrada salvo que uses `--hollow`. Una foto de frente no muestra la profundidad, así
+que un objeto plano o con hueco (un florero en forma de aro, por ejemplo) sale como
 uno redondo y macizo.
 
 ## Hoja de ruta
@@ -82,18 +109,17 @@ uno redondo y macizo.
 | Versión | Meta |
 |---|---|
 | v0.1 (hecho) | De foto y altura a un GLB a tamaño real de un objeto redondo |
-| v0.2 | Herramienta local: instalación en un comando, selector de archivo, GLB, OBJ y STL, visor local |
-| v0.3 | Cajas y etiquetas |
+| v0.2 (hecho) | Herramienta local: instalación en un comando, selector de archivo, GLB, OBJ y STL, visor local |
+| v0.3 | Más salidas (3MF, perfil en SVG y DXF), cajas y etiquetas |
 | v0.4 | Relieve descrito por un modelo de visión |
 | v0.5 | Objetos libres con un modelo generativo |
-| Más adelante | Demo web con realidad aumentada |
+| Más adelante | Demo web con realidad aumentada (necesita USDZ para iPhone) |
 
 ## Créditos
 
 El fondo lo quita [LayerKit](https://github.com/JimmyHerreraIs/layerkit).
-Modelo que quita el fondo:
-[U²-Net-p](src/resizing3d/models/), de Xuebin Qin y otros (Apache-2.0). Todas las licencias:
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Modelo que quita el fondo: [U²-Net-p](src/resizing3d/models/), de Xuebin Qin y otros
+(Apache-2.0). Todas las licencias: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Contribuir
 
