@@ -46,6 +46,11 @@ the project uses [Semantic Versioning](https://semver.org/).
   token, the page's own origin and a JSON body. Folders made before this feature
   open without the edit box.
 
+### Fixed
+
+- The viewer now reads the body of a request before refusing it. Before, on Windows,
+  the connection could be reset and the page would not see the reason for the refusal.
+
 ### Removed
 
 - The dependency on Sculta (GPL-3.0), `package.json` and the Node.js steps in CI.
