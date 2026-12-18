@@ -5,6 +5,11 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-17
+
+First release: one photo of a round object and its real height become a
+true-to-size GLB.
+
 ### Added
 
 - Radius profile measurement of round objects.
@@ -16,3 +21,19 @@ the project uses [Semantic Versioning](https://semver.org/).
 - `--hollow` option: walls, floor and an open mouth for containers.
 - Background removal runs U²-Net-p directly with ONNX Runtime, so the first run
   no longer spends minutes preparing unused libraries.
+
+### Known limits
+
+- Round objects only. A flat or pierced object (a ring shaped vase) comes out as a
+  solid round one, because a single front photo cannot show depth.
+- One flat colour: no labels, prints or transparency.
+- Parts that are not round, like the wire clasp of a swing top bottle, are
+  merged into the outline.
+- A frame or border touching the product enters the outline.
+- The inner wall of `--hollow` is the outer one moved sideways, so it is thinner
+  on steep slopes.
+- Sizes were checked on a drawn bottle with known dimensions (error under 1%),
+  not yet against a ruler on a real object.
+
+[Unreleased]: https://github.com/JimmyHerreraIs/3D-Resizing/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/JimmyHerreraIs/3D-Resizing/releases/tag/v0.1.0

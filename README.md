@@ -4,8 +4,8 @@ Turn a product photo and its real height into a true-to-size 3D model.
 
 English · [Español](README.es.md)
 
-> **Status: in development.** No release yet. v0.1 turns one photo of a round
-> object into a closed GLB mesh at real scale.
+> **Status: v0.1.0.** One photo of a round object and its real height become a
+> GLB mesh at real scale. See the [known limits](CHANGELOG.md).
 
 ## The problem
 
@@ -44,7 +44,7 @@ shaped vase, for example) comes out as a solid round one.
 
 | Version | Goal |
 |---|---|
-| v0.1 | Photo and height to a true-to-size GLB of a round object |
+| v0.1 (done) | Photo and height to a true-to-size GLB of a round object |
 | v0.2 | Web demo with augmented reality |
 | v0.3 | Boxes and product labels |
 | v0.4 | Surface relief described by a vision model |
