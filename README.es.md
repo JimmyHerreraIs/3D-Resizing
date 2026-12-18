@@ -49,6 +49,12 @@ es que sí; `--view` evita la pregunta). Para verlo después, ejecuta
 página con la foto y el modelo lado a lado, para girar y acercar. La página solo se
 sirve en tu computadora (`127.0.0.1`) y funciona sin internet. Ctrl+C la detiene.
 
+¿Lo detuviste con Ctrl+C y quieres volver a verlo? `resizing3d last` abre el último
+modelo que hiciste o miraste, con su última altura, sin escribir la carpeta ni
+convertir la foto otra vez. La herramienta recuerda solo esa ruta, en un archivo
+pequeño de tu carpeta de ajustes (`%LOCALAPPDATA%\resizing3d` en Windows); no se
+envía a ningún lado.
+
 ¿Escribiste mal la altura? Bajo la foto, la página muestra la altura actual. Escribe
 una nueva, elige mm, cm, m o in y pulsa **Volver a generar**: el GLB, el OBJ y el STL
 se construyen de nuevo con esa altura, sin elegir otra vez la foto. Un modelo hueco

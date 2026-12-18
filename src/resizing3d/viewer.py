@@ -19,6 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
+from resizing3d.last import recall, remember
 from resizing3d.shape import ShapeError, glb_size, height_in_mm, load_recipe, regenerate
 
 ASSETS = Path(__file__).resolve().parent / "web"
@@ -233,6 +234,7 @@ def serve(
 ) -> None:
     """Show the folder until the person presses Ctrl+C."""
     server = make_server(folder, port)
+    remember(folder)  # so `resizing3d last` can open it again
     url = f"http://{LOCAL}:{server.server_address[1]}/"
     report(f"Showing {Path(folder).resolve().name} at {url}  (Ctrl+C to stop)")
     if open_browser:
@@ -260,6 +262,36 @@ def main(argv: list[str]) -> int:
     if len(args.folder) > 1 and not folder.is_dir():
         print(
             f'Error: put a folder name with spaces in quotes: resizing3d view "{folder}"',
+            file=sys.stderr,
+        )
+        return 1
+    try:
+        serve(folder, args.port, not args.no_browser, lambda m: print(m, file=sys.stderr))
+    except (ViewerError, OSError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def last_main(argv: list[str]) -> int:
+    """`resizing3d last`: show again the last model that was made or shown."""
+    parser = argparse.ArgumentParser(
+        prog="resizing3d last", description="Look again at the last model, in your browser."
+    )
+    parser.add_argument("--port", type=int, default=0, help="port to use (default: a free one)")
+    parser.add_argument("--no-browser", action="store_true", help="only print the address")
+    args = parser.parse_args(argv)
+    folder = recall()
+    if folder is None:
+        print(
+            "Error: there is no last model yet. Make one with: resizing3d photo.jpg",
+            file=sys.stderr,
+        )
+        return 1
+    if not folder.is_dir():
+        print(
+            f"Error: the last model folder is gone: {folder}\n"
+            'Make a new one, or open another with: resizing3d view "FOLDER"',
             file=sys.stderr,
         )
         return 1

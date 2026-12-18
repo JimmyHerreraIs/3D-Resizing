@@ -6,10 +6,11 @@ import sys
 from pathlib import Path
 
 from resizing3d.background import BackgroundError, silhouette_from_photo
+from resizing3d.last import remember
 from resizing3d.profile import is_round, measure_profile
 from resizing3d.prompts import PromptError, ask_height, confirm, pick_photo
 from resizing3d.shape import ShapeError, build_model, glb_size
-from resizing3d.viewer import ViewerError, serve
+from resizing3d.viewer import ViewerError, last_main, serve
 from resizing3d.viewer import main as view_main
 
 FILE_USES = {
@@ -41,6 +42,8 @@ def main(argv: list[str] | None = None) -> int:
     args_list = sys.argv[1:] if argv is None else argv
     if args_list[:1] == ["view"]:  # `resizing3d view FOLDER` shows a finished model
         return view_main(args_list[1:])
+    if args_list[:1] == ["last"]:  # `resizing3d last` shows the last one again
+        return last_main(args_list[1:])
     parser = argparse.ArgumentParser(
         prog="resizing3d",
         description="Turn a photo of a round object into a true-to-size GLB model.",
@@ -121,6 +124,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Route: measured outline, no AI shape. One flat colour, no relief; {body}.")
     print("Assumes it is round seen from above: flat or pierced objects come out solid.")
     folder = files["glb"].parent
+    remember(folder)
     # On a terminal the person decides now; in a script the hint is all that is printed.
     if args.view or confirm("Look at it in your browser now?"):
         try:
