@@ -34,17 +34,28 @@ def to_millimetres(profile: Profile, height_mm: float) -> list[tuple[float, floa
     return [(float(r) * scale, i / last * height_mm) for i, r in enumerate(radii[::-1])]
 
 
-def sculta_script(points: list[tuple[float, float]]) -> str:
+def sculta_script(
+    points: list[tuple[float, float]], colour: tuple[float, float, float] | None = None
+) -> str:
     """Write the program that spins the outline around the vertical axis."""
     # Both ends go back to the axis (radius 0), so the base and the top are closed.
     outline = [(0.0, points[0][1]), *points, (0.0, points[-1][1])]
     pairs = ", ".join(f"({r:.3f}, {z:.3f})" for r, z in outline)
-    return f'units("mm")\nshape = revolve([{pairs}], segs={SEGMENTS})\n'
+    script = f'units("mm")\nshape = revolve([{pairs}], segs={SEGMENTS})'
+    if colour is not None:
+        red, green, blue = colour
+        script += f" | color({red:.3f}, {green:.3f}, {blue:.3f})"
+    return script + "\n"
 
 
-def build_glb(profile: Profile, height_mm: float, output: Path) -> Path:
+def build_glb(
+    profile: Profile,
+    height_mm: float,
+    output: Path,
+    colour: tuple[float, float, float] | None = None,
+) -> Path:
     """Export the solid as a GLB file, in metres as the format requires."""
-    script = sculta_script(to_millimetres(profile, height_mm))
+    script = sculta_script(to_millimetres(profile, height_mm), colour)
     node = shutil.which("node")
     cli = Path(os.environ.get("SCULTA_CLI", _DEFAULT_CLI))
     if node is None or not cli.is_file():
@@ -64,12 +75,17 @@ def build_glb(profile: Profile, height_mm: float, output: Path) -> Path:
     return output
 
 
-def glb_size(path: Path) -> tuple[float, float, float]:
-    """Return width, height and depth of a GLB in metres (glTF is Y-up)."""
+def read_gltf(path: Path) -> dict:
+    """Return the JSON description inside a GLB file."""
     data = Path(path).read_bytes()
     # A GLB is a 12 byte header followed by a JSON chunk: length, type, content.
     length = struct.unpack_from("<I", data, 12)[0]
-    gltf = json.loads(data[20 : 20 + length])
+    return json.loads(data[20 : 20 + length])
+
+
+def glb_size(path: Path) -> tuple[float, float, float]:
+    """Return width, height and depth of a GLB in metres (glTF is Y-up)."""
+    gltf = read_gltf(path)
     bounds = [
         gltf["accessors"][primitive["attributes"]["POSITION"]]
         for mesh in gltf["meshes"]

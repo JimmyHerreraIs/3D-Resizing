@@ -39,3 +39,9 @@ def test_glb_has_the_real_size_in_metres(tmp_path):
     assert height == pytest.approx(0.300, abs=1e-4)
     assert width == pytest.approx(0.150, abs=1e-3)
     assert depth == pytest.approx(0.150, abs=1e-3)
+
+
+def test_script_can_carry_a_colour():
+    script = sculta_script([(40.0, 0.0), (30.0, 100.0)], colour=(0.2, 0.4, 0.8))
+
+    assert script.rstrip().endswith("| color(0.200, 0.400, 0.800)")
