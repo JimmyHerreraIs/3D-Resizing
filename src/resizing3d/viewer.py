@@ -23,6 +23,8 @@ from resizing3d.shape import ShapeError, glb_size, height_in_mm, load_recipe, re
 
 ASSETS = Path(__file__).resolve().parent / "web"
 LOCAL = "127.0.0.1"
+MAX_BODY = 1024  # bytes a request to change the height may have
+DRAIN_LIMIT = 65536  # most that is read from a request before refusing it
 USES = {
     ".glb": ("glb", "for the web and augmented reality (metres)"),
     ".obj": ("obj", "to edit in Blender or other programs (metres)"),
@@ -158,6 +160,15 @@ class _Handler(BaseHTTPRequestHandler):
         token that only our page was given.
         """
         server = self.server
+        try:
+            length = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            length = None
+        # Read what was sent before answering, even to refuse it. Answering and leaving the
+        # body unread makes some systems reset the connection, and the client never sees
+        # the answer. The read is capped, so a huge body is not swallowed whole.
+        body = self.rfile.read(min(length, DRAIN_LIMIT)) if length and length > 0 else b""
+        self.close_connection = True
         if self.headers.get("Host") not in server.hosts:
             return self._send_json(403, {"error": "Forbidden"})
         if self.headers.get("Origin") not in {f"http://{host}" for host in server.hosts}:
@@ -168,14 +179,12 @@ class _Handler(BaseHTTPRequestHandler):
             return self._send_json(403, {"error": "Forbidden"})
         if not (self.headers.get("Content-Type") or "").startswith("application/json"):
             return self._send_json(415, {"error": "Send JSON"})
-        try:
-            length = int(self.headers.get("Content-Length", ""))
-        except ValueError:
+        if length is None:
             return self._send_json(411, {"error": "Content-Length is needed"})
-        if not 0 < length <= 1024:  # a height and a unit need a few bytes
+        if not 0 < length <= MAX_BODY:  # a height and a unit need a few bytes
             return self._send_json(413, {"error": "Request too large"})
         try:
-            asked = json.loads(self.rfile.read(length))
+            asked = json.loads(body)
             height_mm = height_in_mm(asked["height"], asked["unit"])
         except (ValueError, KeyError, TypeError) as error:
             message = str(error) if isinstance(error, ValueError) else "Send a height and a unit"

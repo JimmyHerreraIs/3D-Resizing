@@ -266,3 +266,13 @@ def test_a_folder_made_before_this_change_opens_without_the_edit_box(tmp_path):
 
     assert 'id="editor"' not in page and "<h1>vase</h1>" in page
     assert status == 400 and "without its outline" in reply["error"]
+
+
+def test_a_refused_request_with_a_body_always_gets_its_answer(server):
+    # Refusing without reading the body used to reset the connection now and then, so the
+    # answer was lost. Repeat the refusals many times: none may fail.
+    body = {"height": 60, "unit": "cm", "padding": "x" * 700}
+    for _ in range(25):
+        assert post(server, body, token="wrong")[0] == 403
+        assert post(server, body, path="/other")[0] == 404
+        assert post(server, b"x" * 5000)[0] == 413
