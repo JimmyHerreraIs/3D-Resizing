@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from resizing3d.profile import is_round, measure_profile, smooth
+from resizing3d.profile import is_round, largest_piece, measure_profile, smooth
 
 
 def blank(height=200, width=200):
@@ -76,3 +76,35 @@ def test_a_leaning_shape_is_not_round():
         mask[y, left : left + 40] = True
 
     assert not is_round(mask)
+
+
+def test_loose_fragments_are_dropped():
+    mask = blank()
+    mask[20:180, 60:140] = True
+    mask[90:94, 30:33] = True  # a sliver left beside the product
+
+    cleaned = largest_piece(mask)
+
+    assert cleaned[20:180, 60:140].all()
+    assert cleaned.sum() == 160 * 80
+
+
+def test_a_sliver_no_longer_stretches_the_outline():
+    mask = blank()
+    mask[20:180, 60:140] = True
+    mask[90:94, 30:33] = True
+
+    assert measure_profile(mask).radii_px.max() > 40
+    assert measure_profile(largest_piece(mask)).radii_px.max() == 40
+
+
+def test_diagonal_neighbours_stay_together():
+    mask = blank()
+    for i in range(50):
+        mask[20 + i, 20 + i] = True  # a one pixel diagonal line
+
+    assert largest_piece(mask).sum() == 50
+
+
+def test_an_empty_mask_stays_empty():
+    assert not largest_piece(blank()).any()

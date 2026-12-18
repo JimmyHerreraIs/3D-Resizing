@@ -40,6 +40,40 @@ def measure_profile(mask: np.ndarray, samples: int = SAMPLES) -> Profile:
     return Profile(radii_px=radii, axis_px=float(np.median(centres)), height_px=height)
 
 
+def largest_piece(mask: np.ndarray) -> np.ndarray:
+    """Keep only the biggest connected piece of a mask and drop loose fragments.
+
+    Each row is measured from its first to its last pixel, so a sliver of
+    background left beside the product would stretch the outline. Pixels touch
+    when they are neighbours, diagonals included, so a thin join does not split
+    the product in two.
+    """
+    height, width = mask.shape
+    pending = mask.copy()  # pixels not yet assigned to a piece
+    best: list[tuple[int, int]] = []
+    for y, x in zip(*np.nonzero(mask), strict=True):
+        if not pending[y, x]:
+            continue
+        # Flood fill: start at one pixel and walk to every neighbour that is on.
+        piece = [(y, x)]
+        pending[y, x] = False
+        stack = [(y, x)]
+        while stack:
+            cy, cx = stack.pop()
+            for ny in range(max(cy - 1, 0), min(cy + 2, height)):
+                for nx in range(max(cx - 1, 0), min(cx + 2, width)):
+                    if pending[ny, nx]:
+                        pending[ny, nx] = False
+                        piece.append((ny, nx))
+                        stack.append((ny, nx))
+        if len(piece) > len(best):
+            best = piece
+    result = np.zeros_like(mask)
+    for y, x in best:
+        result[y, x] = True
+    return result
+
+
 def smooth(radii: np.ndarray, passes: int = 8) -> np.ndarray:
     """Remove the jitter of the outline without moving the two ends."""
     result = np.array(radii, dtype=float)
