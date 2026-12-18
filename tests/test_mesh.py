@@ -1,7 +1,17 @@
+import struct
+
 import numpy as np
 import pytest
 
-from resizing3d.mesh import MeshError, is_closed, revolve, volume, write_glb
+from resizing3d.mesh import (
+    MeshError,
+    is_closed,
+    revolve,
+    volume,
+    write_glb,
+    write_obj,
+    write_stl,
+)
 from resizing3d.shape import glb_size, read_gltf
 
 CYLINDER = [(0.0, 0.0), (40.0, 0.0), (40.0, 100.0), (0.0, 100.0)]
@@ -80,3 +90,67 @@ def test_the_file_is_a_valid_glb_in_metres(tmp_path):
     assert gltf["asset"]["version"] == "2.0"
     assert glb_size(output) == pytest.approx((0.08, 0.1, 0.08), abs=1e-4)
     assert "materials" not in gltf
+
+
+def read_stl(path):
+    """Read a binary STL back into corners, faces and the stored normals."""
+    data = path.read_bytes()
+    count = struct.unpack_from("<I", data, 80)[0]
+    assert len(data) == 84 + 50 * count  # 50 bytes per face
+    faces = np.frombuffer(
+        data, dtype=[("data", "<f4", 12), ("spare", "<u2")], count=count, offset=84
+    )["data"]
+    return faces[:, 3:].reshape(-1, 3, 3), faces[:, :3]
+
+
+def test_the_stl_stands_up_in_millimetres_and_is_closed(tmp_path):
+    vertices, _, triangles = revolve(CYLINDER)
+    corners, normals = read_stl(write_stl(tmp_path / "cylinder.stl", vertices, triangles))
+
+    flat = corners.reshape(-1, 3)
+    # Z is the vertical axis: 100 mm tall, 80 mm across, standing on the bed.
+    assert flat[:, 2].min() == pytest.approx(0, abs=1e-4)
+    assert flat[:, 2].max() == pytest.approx(100, abs=1e-4)
+    assert np.ptp(flat[:, 0]) == pytest.approx(80, abs=1e-3)
+    assert len(corners) == len(triangles)
+    # The stored normals agree with the winding of the corners, and point outward.
+    side = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    assert (np.einsum("ij,ij->i", side, normals) > 0).all()
+    volume_mm3 = (
+        np.einsum("ij,ij->i", corners[:, 0], np.cross(corners[:, 1], corners[:, 2])).sum() / 6
+    )
+    assert volume_mm3 == pytest.approx(volume(vertices, triangles), rel=1e-4)
+
+
+def read_obj(path):
+    """Read the positions and faces of an OBJ back (faces count from 1)."""
+    positions, faces = [], []
+    for line in path.read_text("utf-8").splitlines():
+        kind, *values = line.split()
+        if kind == "v":
+            positions.append([float(v) for v in values])
+        elif kind == "f":
+            faces.append([int(v.split("//")[0]) - 1 for v in values])
+    return np.array(positions), np.array(faces)
+
+
+def test_the_obj_is_in_metres_and_matches_the_mesh(tmp_path):
+    vertices, normals, triangles = revolve(CYLINDER)
+    path = write_obj(tmp_path / "cylinder.obj", vertices, normals, triangles, (0.2, 0.4, 0.8))
+
+    positions, faces = read_obj(path)
+
+    assert positions[:, 1].max() == pytest.approx(0.1, abs=1e-6)  # Y is up, 0.1 m
+    assert np.ptp(positions[:, 0]) == pytest.approx(0.08, abs=1e-6)
+    assert np.array_equal(faces, triangles)
+    assert is_closed(positions, faces)
+    assert "mtllib cylinder.mtl" in path.read_text("utf-8")
+    assert "Kd 0.2000 0.4000 0.8000" in path.with_suffix(".mtl").read_text("utf-8")
+
+
+def test_an_obj_without_colour_has_no_material_file(tmp_path):
+    vertices, normals, triangles = revolve(CYLINDER)
+
+    write_obj(tmp_path / "plain.obj", vertices, normals, triangles)
+
+    assert not (tmp_path / "plain.mtl").exists()

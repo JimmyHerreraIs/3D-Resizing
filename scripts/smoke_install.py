@@ -35,17 +35,21 @@ def main() -> int:
         print("resizing3d is not installed next to this Python", file=sys.stderr)
         return 1
     with tempfile.TemporaryDirectory() as folder:
-        photo, model = Path(folder, "bottle.png"), Path(folder, "bottle.glb")
+        photo, output = Path(folder, "bottle.png"), Path(folder, "bottle")
+        model = output / "bottle.glb"
         draw_bottle(photo)
         result = subprocess.run(
-            [command, str(photo), "--height", "300", "-o", str(model)],
+            [command, str(photo), "--height", "300", "-o", str(output)],
             capture_output=True,
             text=True,
             timeout=600,
         )
         print(result.stderr + result.stdout)
-        if result.returncode != 0 or not model.is_file():
-            print("The command failed", file=sys.stderr)
+        missing = [
+            name for name in ("glb", "obj", "stl") if not (output / f"bottle.{name}").is_file()
+        ]
+        if result.returncode != 0 or missing:
+            print(f"The command failed (missing: {missing})", file=sys.stderr)
             return 1
         width, height, _ = (side * 1000 for side in glb_size(model))
     ok = abs(height - 300) < 300 * TOLERANCE and abs(width - 100) < 100 * TOLERANCE

@@ -29,12 +29,12 @@ def use_mask(monkeypatch, mask):
 
 def test_photo_and_height_give_a_model(monkeypatch, tmp_path, capsys):
     use_mask(monkeypatch, round_mask())
-    output = tmp_path / "vase.glb"
+    output = tmp_path / "vase"
 
     code = cli.main(["vase.png", "--height", "300", "-o", str(output)])
 
     assert code == 0
-    assert output.is_file()
+    assert (output / "vase.glb").is_file()
     assert "300 mm high, 150 mm wide" in capsys.readouterr().out
 
 
@@ -55,7 +55,7 @@ def test_the_slow_step_is_announced_before_it_starts(monkeypatch, capsys):
 
 def test_an_object_that_is_not_round_is_refused(monkeypatch, tmp_path, capsys):
     use_mask(monkeypatch, mask_with_handle())
-    output = tmp_path / "mug.glb"
+    output = tmp_path / "mug"
 
     code = cli.main(["mug.png", "--height", "90", "-o", str(output)])
 
@@ -66,10 +66,10 @@ def test_an_object_that_is_not_round_is_refused(monkeypatch, tmp_path, capsys):
 
 def test_force_builds_it_anyway(monkeypatch, tmp_path):
     use_mask(monkeypatch, mask_with_handle())
-    output = tmp_path / "mug.glb"
+    output = tmp_path / "mug"
 
     assert cli.main(["mug.png", "--height", "90", "-o", str(output), "--force"]) == 0
-    assert output.is_file()
+    assert (output / "mug.glb").is_file()
 
 
 def test_a_wrong_height_is_reported(monkeypatch, capsys):
@@ -88,11 +88,11 @@ def test_missing_layerkit_is_explained(monkeypatch):
 
 def test_the_photo_colour_reaches_the_model(monkeypatch, tmp_path):
     use_mask(monkeypatch, round_mask())
-    output = tmp_path / "blue.glb"
+    output = tmp_path / "blue"
 
     cli.main(["blue.png", "--height", "300", "-o", str(output)])
 
-    red, green, blue, _ = read_gltf(output)["materials"][0]["pbrMetallicRoughness"][
+    red, green, blue, _ = read_gltf(output / "blue.glb")["materials"][0]["pbrMetallicRoughness"][
         "baseColorFactor"
     ]
     assert blue > green > red
@@ -101,19 +101,17 @@ def test_the_photo_colour_reaches_the_model(monkeypatch, tmp_path):
 def test_hollow_is_optional_and_announced(monkeypatch, tmp_path, capsys):
     use_mask(monkeypatch, round_mask())
 
-    assert cli.main(["a.png", "--height", "300", "-o", str(tmp_path / "a.glb")]) == 0
+    assert cli.main(["a.png", "--height", "300", "-o", str(tmp_path / "a")]) == 0
     assert "the top is closed" in capsys.readouterr().out
 
-    assert (
-        cli.main(["a.png", "--height", "300", "--hollow", "3", "-o", str(tmp_path / "b.glb")]) == 0
-    )
+    assert cli.main(["a.png", "--height", "300", "--hollow", "3", "-o", str(tmp_path / "b")]) == 0
     assert "hollow, 3 mm walls, open top" in capsys.readouterr().out
 
 
 def test_a_wall_that_does_not_fit_is_reported(monkeypatch, tmp_path, capsys):
     use_mask(monkeypatch, round_mask())
 
-    code = cli.main(["a.png", "--height", "300", "--hollow", "500", "-o", str(tmp_path / "a.glb")])
+    code = cli.main(["a.png", "--height", "300", "--hollow", "500", "-o", str(tmp_path / "a")])
 
     assert code == cli.EXIT_ERROR
     assert "wall" in capsys.readouterr().err.lower()
@@ -125,7 +123,7 @@ def test_without_a_photo_the_picker_opens_and_the_model_goes_next_to_it(monkeypa
     monkeypatch.setattr(cli, "pick_photo", lambda: photo)
 
     assert cli.main(["--height", "300"]) == 0
-    assert (tmp_path / "vase.glb").is_file()
+    assert (tmp_path / "vase" / "vase.glb").is_file()
 
 
 def test_cancelling_the_picker_ends_quietly(monkeypatch, capsys):
@@ -139,7 +137,7 @@ def test_without_a_height_it_is_asked(monkeypatch, tmp_path, capsys):
     use_mask(monkeypatch, round_mask())
     monkeypatch.setattr(cli, "ask_height", lambda: 300.0)
 
-    assert cli.main(["vase.png", "-o", str(tmp_path / "vase.glb")]) == 0
+    assert cli.main(["vase.png", "-o", str(tmp_path / "vase")]) == 0
     assert "300 mm high" in capsys.readouterr().out
 
 
@@ -151,3 +149,20 @@ def test_a_picker_that_cannot_open_is_reported(monkeypatch, capsys):
 
     assert cli.main(["--height", "300"]) == cli.EXIT_ERROR
     assert "photo path" in capsys.readouterr().err
+
+
+def test_the_folder_gets_the_three_files_and_says_what_each_is_for(monkeypatch, tmp_path, capsys):
+    use_mask(monkeypatch, round_mask())
+    folder = tmp_path / "vase"
+
+    assert cli.main(["vase.png", "--height", "300", "-o", str(folder)]) == 0
+
+    assert sorted(path.name for path in folder.iterdir()) == [
+        "vase.glb",
+        "vase.mtl",
+        "vase.obj",
+        "vase.stl",
+    ]
+    out = capsys.readouterr().out
+    assert "vase.stl  to 3D print" in out
+    assert "vase.obj  to edit" in out

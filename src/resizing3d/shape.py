@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from resizing3d.mesh import MeshError, is_closed, revolve, write_glb
+from resizing3d.mesh import MeshError, is_closed, revolve, write_glb, write_obj, write_stl
 from resizing3d.profile import Profile, smooth
 
 
@@ -61,6 +61,21 @@ def closed_outline(
     return [(0.0, points[0][1]), *points, (0.0, points[-1][1])]
 
 
+def build_mesh(
+    profile: Profile, height_mm: float, wall_mm: float | None = None
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Return the closed mesh (vertices in mm, normals, triangles) of the object."""
+    outline = closed_outline(to_millimetres(profile, height_mm), wall_mm)
+    try:
+        vertices, normals, triangles = revolve(outline)
+    except MeshError as error:
+        raise ShapeError(str(error)) from error
+    # A mesh with holes or flipped faces would break in the viewers and printers.
+    if not is_closed(vertices, triangles):
+        raise ShapeError("The mesh is not closed, so it was not exported")
+    return vertices, normals, triangles
+
+
 def build_glb(
     profile: Profile,
     height_mm: float,
@@ -69,13 +84,29 @@ def build_glb(
     wall_mm: float | None = None,
 ) -> Path:
     """Export the solid as a GLB file, in metres as the format requires."""
-    outline = closed_outline(to_millimetres(profile, height_mm), wall_mm)
+    vertices, normals, triangles = build_mesh(profile, height_mm, wall_mm)
     try:
-        vertices, normals, triangles = revolve(outline)
-        # A mesh with holes or flipped faces would break in the viewers and printers.
-        if not is_closed(vertices, triangles):
-            raise ShapeError("The mesh is not closed, so it was not exported")
         return write_glb(Path(output).resolve(), vertices, normals, triangles, colour)
+    except MeshError as error:
+        raise ShapeError(str(error)) from error
+
+
+def build_model(
+    profile: Profile,
+    height_mm: float,
+    folder: Path,
+    colour: tuple[float, float, float] | None = None,
+    wall_mm: float | None = None,
+) -> dict[str, Path]:
+    """Write the model in a folder as GLB, OBJ and STL, all named after the folder."""
+    folder = Path(folder).resolve()
+    vertices, normals, triangles = build_mesh(profile, height_mm, wall_mm)
+    try:
+        return {
+            "glb": write_glb(folder / f"{folder.name}.glb", vertices, normals, triangles, colour),
+            "obj": write_obj(folder / f"{folder.name}.obj", vertices, normals, triangles, colour),
+            "stl": write_stl(folder / f"{folder.name}.stl", vertices, triangles),
+        }
     except MeshError as error:
         raise ShapeError(str(error)) from error
 

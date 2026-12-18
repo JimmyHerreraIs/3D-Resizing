@@ -31,7 +31,16 @@ mejor dentro de un entorno virtual.
 O ejecuta solo `resizing3d`: una ventana te pide la foto, la terminal te pide la
 altura y el modelo se guarda junto a la foto.
 
-Esto genera `florero.glb` a tamaño real y muestra cada paso mientras trabaja.
+Esto genera una carpeta `florero/` a tamaño real y muestra cada paso mientras
+trabaja:
+
+| Archivo | Sirve para |
+|---|---|
+| `florero.glb` | la web y la realidad aumentada (metros) |
+| `florero.obj` (y `florero.mtl`) | editar en Blender u otros programas (metros) |
+| `florero.stl` | imprimir en 3D (milímetros, de pie) |
+
+Usa `-o carpeta` para elegir la carpeta.
 El modelo que quita el fondo viene incluido y tus fotos no salen de tu
 computadora.
 
