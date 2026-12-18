@@ -4,10 +4,10 @@ import pytest
 from resizing3d.profile import measure_profile
 from resizing3d.shape import (
     build_glb,
+    closed_outline,
     glb_size,
     hollow_outline,
     read_gltf,
-    sculta_script,
     to_millimetres,
 )
 
@@ -31,11 +31,10 @@ def test_height_must_be_positive(height):
         to_millimetres(cylinder(), height)
 
 
-def test_script_closes_the_outline_on_the_axis():
-    script = sculta_script([(40.0, 0.0), (30.0, 100.0)])
+def test_the_outline_is_closed_on_the_axis():
+    outline = closed_outline([(40.0, 0.0), (30.0, 100.0)])
 
-    assert 'units("mm")' in script
-    assert "(0.000, 0.000), (40.000, 0.000), (30.000, 100.000), (0.000, 100.000)" in script
+    assert outline == [(0, 0), (40, 0), (30, 100), (0, 100)]
 
 
 def test_glb_has_the_real_size_in_metres(tmp_path):
@@ -48,10 +47,13 @@ def test_glb_has_the_real_size_in_metres(tmp_path):
     assert depth == pytest.approx(0.150, abs=1e-3)
 
 
-def test_script_can_carry_a_colour():
-    script = sculta_script([(40.0, 0.0), (30.0, 100.0)], colour=(0.2, 0.4, 0.8))
+def test_the_model_carries_the_colour_of_the_photo(tmp_path):
+    output = build_glb(cylinder(), 300, tmp_path / "blue.glb", colour=(1.0, 0.5, 0.0))
 
-    assert script.rstrip().endswith("| color(0.200, 0.400, 0.800)")
+    factor = read_gltf(output)["materials"][0]["pbrMetallicRoughness"]["baseColorFactor"]
+
+    # glTF stores linear light, so the screen value 0.5 becomes about 0.214.
+    assert factor == pytest.approx([1.0, 0.2140, 0.0, 1.0], abs=1e-3)
 
 
 def triangles(path):

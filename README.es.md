@@ -17,12 +17,11 @@ su contorno en una foto y una medida real describen la forma completa.
 
 ## Inicio rápido
 
-Necesitas Python 3.11+, Node.js 18+ y Git.
+Necesitas Python 3.11+ y Git.
 
 ```bash
 git clone https://github.com/JimmyHerreraIs/3D-Resizing.git
 cd 3D-Resizing
-npm ci --ignore-scripts
 pip install -e ".[photo]"
 resizing3d florero.jpg --height 300
 ```
@@ -57,8 +56,7 @@ uno redondo y macizo.
 ## Créditos
 
 El fondo lo quita [LayerKit](https://github.com/JimmyHerreraIs/layerkit).
-Los sólidos los construye [Sculta](https://github.com/wrong-nebula/sculta)
-(GPL-3.0), que corre como programa aparte. Modelo que quita el fondo:
+Modelo que quita el fondo:
 [U²-Net-p](src/resizing3d/models/), de Xuebin Qin y otros (Apache-2.0).
 
 ## Contribuir

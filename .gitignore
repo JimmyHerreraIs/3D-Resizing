@@ -26,8 +26,6 @@ build/
 .ruff_cache/
 .coverage
 
-# Node
-node_modules/
 
 # Generated models
 out/

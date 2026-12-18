@@ -1,22 +1,17 @@
 """Build a true-to-size solid from the outline of a round object.
 
 The outline is measured in pixels. One real dimension, the height, turns it into
-millimetres. Sculta, run as a separate program, spins it into a closed mesh.
+millimetres. The mesh module then spins it into a closed mesh and writes the file.
 """
 
 import json
-import os
-import shutil
 import struct
-import subprocess
 from pathlib import Path
 
 import numpy as np
 
+from resizing3d.mesh import MeshError, is_closed, revolve, write_glb
 from resizing3d.profile import Profile, smooth
-
-SEGMENTS = 96
-_DEFAULT_CLI = Path(__file__).resolve().parents[2] / "node_modules/sculta-3d/bin/sculta.mjs"
 
 
 class ShapeError(RuntimeError):
@@ -56,23 +51,14 @@ def hollow_outline(points: list[tuple[float, float]], wall_mm: float) -> list[tu
     return [(0.0, 0.0), *points, *reversed(inner), (0.0, wall_mm)]
 
 
-def sculta_script(
-    points: list[tuple[float, float]],
-    colour: tuple[float, float, float] | None = None,
-    wall_mm: float | None = None,
-) -> str:
-    """Write the program that spins the outline around the vertical axis."""
-    if wall_mm is None:
-        # Both ends go back to the axis (radius 0), so the base and the top are closed.
-        outline = [(0.0, points[0][1]), *points, (0.0, points[-1][1])]
-    else:
-        outline = hollow_outline(points, wall_mm)
-    pairs = ", ".join(f"({r:.3f}, {z:.3f})" for r, z in outline)
-    script = f'units("mm")\nshape = revolve([{pairs}], segs={SEGMENTS})'
-    if colour is not None:
-        red, green, blue = colour
-        script += f" | color({red:.3f}, {green:.3f}, {blue:.3f})"
-    return script + "\n"
+def closed_outline(
+    points: list[tuple[float, float]], wall_mm: float | None = None
+) -> list[tuple[float, float]]:
+    """Return the outline to spin: solid by default, a container if `wall_mm` is given."""
+    if wall_mm is not None:
+        return hollow_outline(points, wall_mm)
+    # Both ends go back to the axis (radius 0), so the base and the top are closed.
+    return [(0.0, points[0][1]), *points, (0.0, points[-1][1])]
 
 
 def build_glb(
@@ -83,24 +69,15 @@ def build_glb(
     wall_mm: float | None = None,
 ) -> Path:
     """Export the solid as a GLB file, in metres as the format requires."""
-    script = sculta_script(to_millimetres(profile, height_mm), colour, wall_mm)
-    node = shutil.which("node")
-    cli = Path(os.environ.get("SCULTA_CLI", _DEFAULT_CLI))
-    if node is None or not cli.is_file():
-        raise ShapeError("Sculta was not found. Install Node.js and run `npm ci --ignore-scripts`")
-    output = Path(output).resolve()
-    output.parent.mkdir(parents=True, exist_ok=True)
-    # --strict makes Sculta fail instead of exporting a mesh that is not closed.
-    result = subprocess.run(
-        [node, str(cli), "eval", "--strict", "--out", str(output), "-"],
-        input=script,
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    if result.returncode != 0:
-        raise ShapeError(f"Sculta failed: {(result.stderr or result.stdout).strip()}")
-    return output
+    outline = closed_outline(to_millimetres(profile, height_mm), wall_mm)
+    try:
+        vertices, normals, triangles = revolve(outline)
+        # A mesh with holes or flipped faces would break in the viewers and printers.
+        if not is_closed(vertices, triangles):
+            raise ShapeError("The mesh is not closed, so it was not exported")
+        return write_glb(Path(output).resolve(), vertices, normals, triangles, colour)
+    except MeshError as error:
+        raise ShapeError(str(error)) from error
 
 
 def read_gltf(path: Path) -> dict:

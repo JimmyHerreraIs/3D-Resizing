@@ -16,12 +16,11 @@ photo plus one real dimension describes the whole shape.
 
 ## Quick start
 
-You need Python 3.11+, Node.js 18+ and Git.
+You need Python 3.11+ and Git.
 
 ```bash
 git clone https://github.com/JimmyHerreraIs/3D-Resizing.git
 cd 3D-Resizing
-npm ci --ignore-scripts
 pip install -e ".[photo]"
 resizing3d vase.jpg --height 300
 ```
@@ -53,8 +52,7 @@ shaped vase, for example) comes out as a solid round one.
 ## Credits
 
 Background removal by [LayerKit](https://github.com/JimmyHerreraIs/layerkit).
-Solids built by [Sculta](https://github.com/wrong-nebula/sculta) (GPL-3.0),
-run as a separate program. Background model: [U²-Net-p](src/resizing3d/models/)
+Background model: [U²-Net-p](src/resizing3d/models/)
 by Xuebin Qin et al. (Apache-2.0).
 
 ## Contributing
