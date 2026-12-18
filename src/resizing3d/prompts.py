@@ -43,6 +43,17 @@ def parse_height(text: str) -> float:
     return value
 
 
+def confirm(question: str, ask: Callable[[str], str] = input) -> bool:
+    """Ask a yes or no question, where Enter means yes. Without a person it is always no."""
+    if ask is input and not sys.stdin.isatty():
+        return False  # a script must never wait for an answer
+    try:
+        answer = ask(f"{question} [Y/n] ").strip().lower()
+    except EOFError:
+        return False
+    return answer in ("", "y", "yes", "s", "si", "sí")
+
+
 def ask_height(ask: Callable[[str], str] = input) -> float:
     """Ask for the real height until a valid number comes. Needs a person at the keyboard."""
     if ask is input and not sys.stdin.isatty():

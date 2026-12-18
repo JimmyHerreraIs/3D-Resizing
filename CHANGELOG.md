@@ -32,6 +32,12 @@ the project uses [Semantic Versioning](https://semver.org/).
   folder now keeps a copy of the photo for it.
 - `THIRD-PARTY-NOTICES.md` lists the licences of everything included or installed.
 
+- When the model is ready the tool asks "Look at it in your browser now? [Y/n]" and
+  opens the viewer on yes. `--view` opens it without asking. Nothing is asked when no
+  person is at the keyboard.
+- `resizing3d view` says a folder does not exist instead of "not a folder", and a
+  folder name with spaces typed without quotes works.
+
 ### Removed
 
 - The dependency on Sculta (GPL-3.0), `package.json` and the Node.js steps in CI.

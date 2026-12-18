@@ -41,8 +41,10 @@ class ViewerError(RuntimeError):
 
 def find_files(folder: Path) -> tuple[Path, Path | None]:
     """Return the GLB of the folder and, if it is there, the photo saved with it."""
+    if not folder.exists():
+        raise ViewerError(f"{folder} does not exist")
     if not folder.is_dir():
-        raise ViewerError(f"{folder} is not a folder")
+        raise ViewerError(f"{folder} is a file, not a folder")
     models = sorted(folder.glob("*.glb"))
     if not models:
         raise ViewerError(f"No model found in {folder}. Make one first: resizing3d photo.jpg")
@@ -159,12 +161,22 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog="resizing3d view", description="Look at a model folder in your browser."
     )
-    parser.add_argument("folder", type=Path, nargs="?", default=Path("."), help="model folder")
+    parser.add_argument(
+        "folder", type=Path, nargs="*", default=[Path(".")], help="model folder (default: here)"
+    )
     parser.add_argument("--port", type=int, default=0, help="port to use (default: a free one)")
     parser.add_argument("--no-browser", action="store_true", help="only print the address")
     args = parser.parse_args(argv)
+    # A name with spaces typed without quotes arrives as several words: join them back.
+    folder = Path(" ".join(str(part) for part in args.folder))
+    if len(args.folder) > 1 and not folder.is_dir():
+        print(
+            f'Error: put a folder name with spaces in quotes: resizing3d view "{folder}"',
+            file=sys.stderr,
+        )
+        return 1
     try:
-        serve(args.folder, args.port, not args.no_browser, lambda m: print(m, file=sys.stderr))
+        serve(folder, args.port, not args.no_browser, lambda m: print(m, file=sys.stderr))
     except (ViewerError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1

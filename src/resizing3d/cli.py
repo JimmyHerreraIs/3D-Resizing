@@ -7,8 +7,9 @@ from pathlib import Path
 
 from resizing3d.background import BackgroundError, silhouette_from_photo
 from resizing3d.profile import is_round, measure_profile
-from resizing3d.prompts import PromptError, ask_height, pick_photo
+from resizing3d.prompts import PromptError, ask_height, confirm, pick_photo
 from resizing3d.shape import ShapeError, build_model, glb_size
+from resizing3d.viewer import ViewerError, serve
 from resizing3d.viewer import main as view_main
 
 FILE_USES = {
@@ -66,6 +67,9 @@ def main(argv: list[str] | None = None) -> int:
         help="make it a container with this wall thickness in millimetres and an open top",
     )
     parser.add_argument(
+        "--view", action="store_true", help="open the model in your browser when it is ready"
+    )
+    parser.add_argument(
         "--force", action="store_true", help="build even if the object does not look round"
     )
     args = parser.parse_args(args_list)
@@ -116,5 +120,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"Route: measured outline, no AI shape. One flat colour, no relief; {body}.")
     print("Assumes it is round seen from above: flat or pierced objects come out solid.")
-    print(f'See it in your browser: resizing3d view "{files["glb"].parent}"')
+    folder = files["glb"].parent
+    # On a terminal the person decides now; in a script the hint is all that is printed.
+    if args.view or confirm("Look at it in your browser now?"):
+        try:
+            serve(folder, report=report)
+        except (ViewerError, OSError) as error:
+            print(f"Error: {error}", file=sys.stderr)
+            return EXIT_ERROR
+    else:
+        print(f'See it in your browser: resizing3d view "{folder}"')
     return 0

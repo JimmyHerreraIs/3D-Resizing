@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from resizing3d import prompts
-from resizing3d.prompts import PromptError, ask_height, parse_height, pick_photo
+from resizing3d.prompts import PromptError, ask_height, confirm, parse_height, pick_photo
 
 
 def fake_tk(monkeypatch, chosen, opened=None):
@@ -80,3 +80,26 @@ def test_the_input_ending_is_an_error():
 
     with pytest.raises(PromptError, match="--height"):
         ask_height(closed)
+
+
+@pytest.mark.parametrize("answer", ["", "y", "Yes", "s", "sí"])
+def test_enter_and_yes_answers_mean_yes(answer):
+    assert confirm("Go on?", lambda question: answer) is True
+
+
+@pytest.mark.parametrize("answer", ["n", "no", "later"])
+def test_anything_else_means_no(answer):
+    assert confirm("Go on?", lambda question: answer) is False
+
+
+def test_a_closed_input_means_no():
+    def closed(question):
+        raise EOFError
+
+    assert confirm("Go on?", closed) is False
+
+
+def test_a_script_is_never_asked(monkeypatch):
+    monkeypatch.setattr(prompts.sys, "stdin", types.SimpleNamespace(isatty=lambda: False))
+
+    assert confirm("Go on?") is False

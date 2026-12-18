@@ -166,3 +166,36 @@ def test_the_folder_gets_the_three_files_and_says_what_each_is_for(monkeypatch, 
     out = capsys.readouterr().out
     assert "vase.stl  to 3D print" in out
     assert "vase.obj  to edit" in out
+
+
+def test_after_the_model_the_viewer_opens_if_the_person_says_yes(monkeypatch, tmp_path, capsys):
+    use_mask(monkeypatch, round_mask())
+    opened = []
+    monkeypatch.setattr(cli, "confirm", lambda question: True)
+    monkeypatch.setattr(cli, "serve", lambda folder, **options: opened.append(folder))
+
+    assert cli.main(["a.png", "--height", "300", "-o", str(tmp_path / "a")]) == 0
+
+    assert opened == [(tmp_path / "a").resolve()]
+    assert "See it in your browser" not in capsys.readouterr().out
+
+
+def test_if_the_person_says_no_the_command_to_see_it_is_printed(monkeypatch, tmp_path, capsys):
+    use_mask(monkeypatch, round_mask())
+    monkeypatch.setattr(cli, "confirm", lambda question: False)
+    monkeypatch.setattr(cli, "serve", lambda *args, **options: pytest.fail("must not open"))
+
+    assert cli.main(["a.png", "--height", "300", "-o", str(tmp_path / "a")]) == 0
+
+    assert 'resizing3d view "' in capsys.readouterr().out
+
+
+def test_view_opens_the_viewer_without_asking(monkeypatch, tmp_path):
+    use_mask(monkeypatch, round_mask())
+    opened = []
+    monkeypatch.setattr(cli, "confirm", lambda question: pytest.fail("must not ask"))
+    monkeypatch.setattr(cli, "serve", lambda folder, **options: opened.append(folder))
+
+    assert cli.main(["a.png", "--height", "300", "--view", "-o", str(tmp_path / "a")]) == 0
+
+    assert len(opened) == 1
