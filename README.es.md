@@ -35,8 +35,9 @@ computadora.
 contraste, luz suave sin sombras duras, y la cámara a la altura de la mitad del
 objeto, de lejos y con zoom.
 
-**Límites actuales:** solo objetos redondos, sin color ni relieve, y la parte
-de arriba queda cerrada. Una foto de frente no muestra la profundidad, así que
+**Límites actuales:** solo objetos redondos, un solo color liso (el color
+mediano de la foto, sin etiquetas ni estampados), sin relieve, y la parte de
+arriba queda cerrada. Una foto de frente no muestra la profundidad, así que
 un objeto plano o con hueco (un florero en forma de aro, por ejemplo) sale como
 uno redondo y macizo.
 

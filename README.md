@@ -33,8 +33,8 @@ background model is included, and your photos stay on your computer.
 contrasting background, soft light without hard shadows, the camera level with
 the middle of the object and far away using zoom.
 
-**Current limits:** round objects only, no colour or relief, and the top is
-closed. One front photo cannot show depth, so a flat or pierced object (a ring
+**Current limits:** round objects only, one flat colour (the median colour of
+the photo, no labels or prints), no relief, and the top is closed. One front photo cannot show depth, so a flat or pierced object (a ring
 shaped vase, for example) comes out as a solid round one.
 
 ## Roadmap

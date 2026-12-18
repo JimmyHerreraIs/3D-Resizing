@@ -36,7 +36,8 @@ def main(argv: list[str] | None = None) -> int:
     output = args.output or Path(f"{args.photo.stem}.glb")
 
     try:
-        mask = silhouette_from_photo(args.photo, report)
+        cutout = silhouette_from_photo(args.photo, report)
+        mask = cutout.mask
         if not is_round(mask) and not args.force:
             print(
                 "This object does not look round (handle, legs or asymmetry), so the model "
@@ -45,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             return EXIT_NOT_ROUND
         report("Measuring the outline and building the model...")
-        build_glb(measure_profile(mask), args.height, output)
+        build_glb(measure_profile(mask), args.height, output, cutout.colour)
     except (BackgroundError, ShapeError, ValueError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return EXIT_ERROR
@@ -53,6 +54,6 @@ def main(argv: list[str] | None = None) -> int:
     width, height, _ = (side * 1000 for side in glb_size(output))
     print(f"Saved {output}: {height:.0f} mm high, {width:.0f} mm wide")
     # Always say how the model was made and what it cannot show.
-    print("Route: measured outline, no AI shape. No colour or relief; the top is closed.")
+    print("Route: measured outline, no AI shape. One flat colour, no relief; the top is closed.")
     print("Assumes it is round seen from above: flat or pierced objects come out solid.")
     return 0

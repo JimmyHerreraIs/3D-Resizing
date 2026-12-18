@@ -4,7 +4,8 @@ import numpy as np
 import pytest
 
 from resizing3d import cli
-from resizing3d.background import BackgroundError, silhouette_from_photo
+from resizing3d.background import BackgroundError, Cutout, silhouette_from_photo
+from resizing3d.shape import read_gltf
 
 
 def round_mask():
@@ -21,7 +22,9 @@ def mask_with_handle():
 
 def use_mask(monkeypatch, mask):
     """Replace background removal, so the tests need no model or photo."""
-    monkeypatch.setattr(cli, "silhouette_from_photo", lambda photo, report: mask)
+    monkeypatch.setattr(
+        cli, "silhouette_from_photo", lambda photo, report: Cutout(mask, (0.2, 0.4, 0.8))
+    )
 
 
 def test_photo_and_height_give_a_model(monkeypatch, tmp_path, capsys):
@@ -81,3 +84,15 @@ def test_missing_layerkit_is_explained(monkeypatch):
 
     with pytest.raises(BackgroundError, match="pip install"):
         silhouette_from_photo("vase.png")
+
+
+def test_the_photo_colour_reaches_the_model(monkeypatch, tmp_path):
+    use_mask(monkeypatch, round_mask())
+    output = tmp_path / "blue.glb"
+
+    cli.main(["blue.png", "--height", "300", "-o", str(output)])
+
+    red, green, blue, _ = read_gltf(output)["materials"][0]["pbrMetallicRoughness"][
+        "baseColorFactor"
+    ]
+    assert blue > green > red
