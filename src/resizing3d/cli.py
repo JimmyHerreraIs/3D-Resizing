@@ -6,6 +6,7 @@ from pathlib import Path
 
 from resizing3d.background import BackgroundError, silhouette_from_photo
 from resizing3d.profile import is_round, measure_profile
+from resizing3d.prompts import PromptError, ask_height, pick_photo
 from resizing3d.shape import ShapeError, build_glb, glb_size
 
 EXIT_ERROR = 1
@@ -26,9 +27,21 @@ def main(argv: list[str] | None = None) -> int:
         prog="resizing3d",
         description="Turn a photo of a round object into a true-to-size GLB model.",
     )
-    parser.add_argument("photo", type=Path, help="JPEG, PNG or WebP, taken from the side")
-    parser.add_argument("--height", type=float, required=True, help="real height in millimetres")
-    parser.add_argument("-o", "--output", type=Path, help="GLB to write (default: <photo>.glb)")
+    parser.add_argument(
+        "photo",
+        type=Path,
+        nargs="?",
+        help="JPEG, PNG or WebP, taken from the side (if missing, a file picker opens)",
+    )
+    parser.add_argument(
+        "--height", type=float, help="real height in millimetres (if missing, it is asked)"
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        help="GLB to write (default: <photo>.glb, next to a picked photo)",
+    )
     parser.add_argument(
         "--hollow",
         type=float,
@@ -39,10 +52,26 @@ def main(argv: list[str] | None = None) -> int:
         "--force", action="store_true", help="build even if the object does not look round"
     )
     args = parser.parse_args(argv)
-    output = args.output or Path(f"{args.photo.stem}.glb")
+    photo, height_mm = args.photo, args.height
+    try:
+        if photo is None:
+            photo = pick_photo()
+            if photo is None:
+                report("No photo chosen, nothing to do.")
+                return 0
+            # The person did not type a path, so the result goes where they can find it.
+            default_output = photo.with_suffix(".glb")
+        else:
+            default_output = Path(f"{photo.stem}.glb")
+        if height_mm is None:
+            height_mm = ask_height()
+    except PromptError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return EXIT_ERROR
+    output = args.output or default_output
 
     try:
-        cutout = silhouette_from_photo(args.photo, report)
+        cutout = silhouette_from_photo(photo, report)
         mask = cutout.mask
         if not is_round(mask) and not args.force:
             print(
@@ -52,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             return EXIT_NOT_ROUND
         report("Measuring the outline and building the model...")
-        build_glb(measure_profile(mask), args.height, output, cutout.colour, args.hollow)
+        build_glb(measure_profile(mask), height_mm, output, cutout.colour, args.hollow)
     except (BackgroundError, ShapeError, ValueError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return EXIT_ERROR

@@ -28,6 +28,9 @@ resizing3d florero.jpg --height 300
 ¿Sin `pipx`? Usa `pip install git+https://github.com/JimmyHerreraIs/3D-Resizing`,
 mejor dentro de un entorno virtual.
 
+O ejecuta solo `resizing3d`: una ventana te pide la foto, la terminal te pide la
+altura y el modelo se guarda junto a la foto.
+
 Esto genera `florero.glb` a tamaño real y muestra cada paso mientras trabaja.
 El modelo que quita el fondo viene incluido y tus fotos no salen de tu
 computadora.
