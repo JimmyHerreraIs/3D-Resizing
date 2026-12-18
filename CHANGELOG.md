@@ -46,6 +46,10 @@ the project uses [Semantic Versioning](https://semver.org/).
   token, the page's own origin and a JSON body. Folders made before this feature
   open without the edit box.
 
+- `resizing3d last` shows again the last model that was made or shown, without its
+  folder name and without converting the photo again. Only that one path is
+  remembered, in a small file in the user's own settings folder.
+
 ### Fixed
 
 - The viewer now reads the body of a request before refusing it. Before, on Windows,

@@ -45,6 +45,12 @@ When the model is ready the tool asks if you want to see it now (Enter means yes
 with the photo and the model side by side, to rotate and zoom. The page is served
 only on your computer (`127.0.0.1`) and works offline. Press Ctrl+C to stop it.
 
+Stopped it with Ctrl+C and want to see the model again? `resizing3d last` opens the
+last model that was made or shown, with its last height, without the folder name or
+converting the photo again. The tool remembers only that one path, in a small file in
+your own settings folder (`%LOCALAPPDATA%\resizing3d` on Windows); nothing is sent
+anywhere.
+
 Typed the wrong height? Under the photo, the page shows the current height. Write
 a new one, choose mm, cm, m or in, and press **Regenerate**: the GLB, OBJ and STL
 are built again at that height, without choosing the photo again. A hollow model
