@@ -38,7 +38,11 @@ This writes a folder `vase/` at real size and prints each step while it works:
 | `vase.obj` (and `vase.mtl`) | editing in Blender or other programs (metres) |
 | `vase.stl` | 3D printing (millimetres, standing up) |
 
-Use `-o folder` to choose the folder. The
+The folder also keeps a copy of your photo. Use `-o folder` to choose the folder.
+
+To look at the result, run `resizing3d view vase`: it opens a page in your browser
+with the photo and the model side by side, to rotate and zoom. The page is served
+only on your computer (`127.0.0.1`) and works offline. Press Ctrl+C to stop it. The
 background model is included, and your photos stay on your computer.
 
 For a bottle, a vase or a cup, add `--hollow 2.5` to get walls 2.5 mm thick, a
@@ -67,7 +71,8 @@ shaped vase, for example) comes out as a solid round one.
 
 Background removal by [LayerKit](https://github.com/JimmyHerreraIs/layerkit).
 Background model: [U²-Net-p](src/resizing3d/models/)
-by Xuebin Qin et al. (Apache-2.0).
+by Xuebin Qin et al. (Apache-2.0). All licences:
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Contributing
 

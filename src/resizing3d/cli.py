@@ -1,6 +1,7 @@
 """Command line: one photo and a real height become a GLB."""
 
 import argparse
+import shutil
 import sys
 from pathlib import Path
 
@@ -8,6 +9,7 @@ from resizing3d.background import BackgroundError, silhouette_from_photo
 from resizing3d.profile import is_round, measure_profile
 from resizing3d.prompts import PromptError, ask_height, pick_photo
 from resizing3d.shape import ShapeError, build_model, glb_size
+from resizing3d.viewer import main as view_main
 
 FILE_USES = {
     "glb": "for the web and augmented reality (metres)",
@@ -27,7 +29,17 @@ def report(message: str) -> None:
     print(message, file=sys.stderr, flush=True)
 
 
+def keep_photo(photo: Path, folder: Path) -> None:
+    """Save a copy of the photo in the model folder, so the viewer can show it beside the model."""
+    target = folder.resolve() / f"{folder.resolve().name}-photo{photo.suffix.lower()}"
+    if photo.is_file() and photo.resolve() != target:
+        shutil.copy2(photo, target)
+
+
 def main(argv: list[str] | None = None) -> int:
+    args_list = sys.argv[1:] if argv is None else argv
+    if args_list[:1] == ["view"]:  # `resizing3d view FOLDER` shows a finished model
+        return view_main(args_list[1:])
     parser = argparse.ArgumentParser(
         prog="resizing3d",
         description="Turn a photo of a round object into a true-to-size GLB model.",
@@ -56,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--force", action="store_true", help="build even if the object does not look round"
     )
-    args = parser.parse_args(argv)
+    args = parser.parse_args(args_list)
     photo, height_mm = args.photo, args.height
     try:
         if photo is None:
@@ -87,6 +99,7 @@ def main(argv: list[str] | None = None) -> int:
             return EXIT_NOT_ROUND
         report("Measuring the outline and building the model...")
         files = build_model(measure_profile(mask), height_mm, output, cutout.colour, args.hollow)
+        keep_photo(photo, output)
     except (BackgroundError, ShapeError, ValueError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return EXIT_ERROR
@@ -103,4 +116,5 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"Route: measured outline, no AI shape. One flat colour, no relief; {body}.")
     print("Assumes it is round seen from above: flat or pierced objects come out solid.")
+    print(f'See it in your browser: resizing3d view "{files["glb"].parent}"')
     return 0

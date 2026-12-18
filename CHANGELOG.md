@@ -26,6 +26,12 @@ the project uses [Semantic Versioning](https://semver.org/).
   up (Z vertical) in millimetres so a slicer prints it as it is; GLB and OBJ are in
   metres.
 
+- `resizing3d view FOLDER` opens a page in the browser with the photo and the model
+  side by side, to rotate and zoom. It is served only on `127.0.0.1`, works offline
+  (the viewer library is bundled) and only serves the files of the model folder. The
+  folder now keeps a copy of the photo for it.
+- `THIRD-PARTY-NOTICES.md` lists the licences of everything included or installed.
+
 ### Removed
 
 - The dependency on Sculta (GPL-3.0), `package.json` and the Node.js steps in CI.

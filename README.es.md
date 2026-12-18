@@ -40,7 +40,12 @@ trabaja:
 | `florero.obj` (y `florero.mtl`) | editar en Blender u otros programas (metros) |
 | `florero.stl` | imprimir en 3D (milímetros, de pie) |
 
-Usa `-o carpeta` para elegir la carpeta.
+La carpeta también guarda una copia de tu foto. Usa `-o carpeta` para elegir la
+carpeta.
+
+Para ver el resultado, ejecuta `resizing3d view florero`: abre en tu navegador una
+página con la foto y el modelo lado a lado, para girar y acercar. La página solo se
+sirve en tu computadora (`127.0.0.1`) y funciona sin internet. Ctrl+C la detiene.
 El modelo que quita el fondo viene incluido y tus fotos no salen de tu
 computadora.
 
@@ -72,7 +77,8 @@ uno redondo y macizo.
 
 El fondo lo quita [LayerKit](https://github.com/JimmyHerreraIs/layerkit).
 Modelo que quita el fondo:
-[U²-Net-p](src/resizing3d/models/), de Xuebin Qin y otros (Apache-2.0).
+[U²-Net-p](src/resizing3d/models/), de Xuebin Qin y otros (Apache-2.0). Todas las licencias:
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Contribuir
 

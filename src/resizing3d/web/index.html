@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}} · resizing3d</title>
+<script type="module" src="/model-viewer.min.js"></script>
+<style>
+  :root { color-scheme: light dark; --line: #8884; --muted: #777; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  .size { color: var(--muted); margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .panel { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-height: 360px; }
+  .panel h2 { margin: 0; padding: 8px 14px; font-size: .85rem; font-weight: 600;
+    letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
+    border-bottom: 1px solid var(--line); }
+  .panel img, .panel model-viewer { display: block; width: 100%; height: 420px; }
+  .panel img { object-fit: contain; }
+  .hint { color: var(--muted); font-size: .9rem; margin: 12px 2px 24px; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px;
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  li span { color: var(--muted); }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>{{name}}</h1>
+  <p class="size">{{size}}</p>
+  <div class="grid">
+    {{photo}}
+    <section class="panel">
+      <h2 data-t="model">3D model</h2>
+      <model-viewer src="{{glb}}" alt="3D model of {{name}}" camera-controls auto-rotate
+        shadow-intensity="1" interaction-prompt="none"></model-viewer>
+    </section>
+  </div>
+  <p class="hint" data-t="hint">Drag to rotate, scroll to zoom. Everything runs on your computer.</p>
+  <ul>{{downloads}}</ul>
+</main>
+<script>
+  // The page speaks Spanish to browsers set to Spanish, and English to the rest.
+  const words = {
+    es: {
+      model: "Modelo 3D", photo: "Foto",
+      hint: "Arrastra para girar, usa la rueda para acercar. Todo corre en tu computadora.",
+      glb: "para la web y la realidad aumentada (metros)",
+      obj: "para editar en Blender u otros programas (metros)",
+      mtl: "color del modelo para el OBJ",
+      stl: "para imprimir en 3D (milímetros, de pie)",
+    },
+  };
+  const table = words[(navigator.language || "en").slice(0, 2)];
+  if (table) {
+    document.documentElement.lang = "es";
+    for (const node of document.querySelectorAll("[data-t]")) {
+      node.textContent = table[node.dataset.t] || node.textContent;
+    }
+  }
+</script>
+</body>
+</html>
