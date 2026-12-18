@@ -38,6 +38,14 @@ the project uses [Semantic Versioning](https://semver.org/).
 - `resizing3d view` says a folder does not exist instead of "not a folder", and a
   folder name with spaces typed without quotes works.
 
+- The viewer page shows the current height and lets you change it: a new value, a
+  unit (mm, cm, m, in) and a **Regenerate** button, enabled only when the value
+  differs. The GLB, OBJ and STL are rebuilt from the saved outline (`model.json`,
+  numbers only, no photo). A hollow model keeps its wall thickness in millimetres.
+  Only the page served by the viewer can ask for this: the request needs a secret
+  token, the page's own origin and a JSON body. Folders made before this feature
+  open without the edit box.
+
 ### Removed
 
 - The dependency on Sculta (GPL-3.0), `package.json` and the Node.js steps in CI.

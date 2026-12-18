@@ -5,6 +5,7 @@ millimetres. The mesh module then spins it into a closed mesh and writes the fil
 """
 
 import json
+import math
 import struct
 from pathlib import Path
 
@@ -12,6 +13,10 @@ import numpy as np
 
 from resizing3d.mesh import MeshError, is_closed, revolve, write_glb, write_obj, write_stl
 from resizing3d.profile import Profile, smooth
+
+RECIPE = "model.json"  # what is needed to build the model again at another height
+UNITS_MM = {"mm": 1.0, "cm": 10.0, "m": 1000.0, "in": 25.4}
+MIN_HEIGHT_MM, MAX_HEIGHT_MM = 1.0, 10_000.0
 
 
 class ShapeError(RuntimeError):
@@ -102,12 +107,88 @@ def build_model(
     folder = Path(folder).resolve()
     vertices, normals, triangles = build_mesh(profile, height_mm, wall_mm)
     try:
-        return {
+        files = {
             "glb": write_glb(folder / f"{folder.name}.glb", vertices, normals, triangles, colour),
             "obj": write_obj(folder / f"{folder.name}.obj", vertices, normals, triangles, colour),
             "stl": write_stl(folder / f"{folder.name}.stl", vertices, triangles),
         }
     except MeshError as error:
+        raise ShapeError(str(error)) from error
+    save_recipe(folder, profile, height_mm, colour, wall_mm)
+    return files
+
+
+def save_recipe(
+    folder: Path,
+    profile: Profile,
+    height_mm: float,
+    colour: tuple[float, float, float] | None,
+    wall_mm: float | None,
+) -> None:
+    """Keep the measured outline next to the model, so the height can change later.
+
+    Only numbers are stored, never the photo: the outline is all the model is made from.
+    """
+    recipe = {
+        "radii_px": [float(r) for r in profile.radii_px],
+        "axis_px": float(profile.axis_px),
+        "height_px": int(profile.height_px),
+        "height_mm": float(height_mm),
+        "colour": None if colour is None else [float(c) for c in colour],
+        "wall_mm": None if wall_mm is None else float(wall_mm),
+    }
+    (Path(folder) / RECIPE).write_text(json.dumps(recipe), "utf-8")
+
+
+def load_recipe(folder: Path) -> dict | None:
+    """Return the saved recipe of a model folder, or None for a folder made without one."""
+    path = Path(folder) / RECIPE
+    if not path.is_file():
+        return None
+    try:
+        recipe = json.loads(path.read_text("utf-8"))
+        radii = np.array(recipe["radii_px"], dtype=float)
+        if radii.ndim != 1 or len(radii) < 2 or not np.isfinite(radii).all():
+            raise ValueError("bad outline")
+        recipe["profile"] = Profile(radii, float(recipe["axis_px"]), int(recipe["height_px"]))
+        recipe["height_mm"] = float(recipe["height_mm"])
+        recipe["wall_mm"] = None if recipe.get("wall_mm") is None else float(recipe["wall_mm"])
+        colour = recipe.get("colour")
+        recipe["colour"] = None if colour is None else tuple(float(c) for c in colour)
+    except (ValueError, KeyError, TypeError, OSError) as error:
+        raise ShapeError(f"{RECIPE} is damaged, so the height cannot be changed") from error
+    return recipe
+
+
+def height_in_mm(value: float, unit: str) -> float:
+    """Turn a height in mm, cm, m or inches into millimetres, within a sane range."""
+    if unit not in UNITS_MM:
+        raise ValueError(f"The unit must be one of {', '.join(UNITS_MM)}")
+    if not isinstance(value, int | float) or isinstance(value, bool) or not math.isfinite(value):
+        raise ValueError("The height must be a number")
+    height_mm = value * UNITS_MM[unit]
+    if not MIN_HEIGHT_MM <= height_mm <= MAX_HEIGHT_MM:
+        raise ValueError(
+            f"The height must be between {MIN_HEIGHT_MM:g} mm and {MAX_HEIGHT_MM / 1000:g} m"
+        )
+    return height_mm
+
+
+def regenerate(folder: Path, height_mm: float) -> dict[str, Path]:
+    """Build the model of a folder again at another height, from its saved outline.
+
+    The shape is the same outline scaled, so nothing about the photo is measured again.
+    A hollow model keeps its wall thickness in millimetres: a taller object is not
+    thicker, only taller.
+    """
+    recipe = load_recipe(folder)
+    if recipe is None:
+        raise ShapeError("This model was made without its outline, so the height cannot change")
+    try:
+        return build_model(
+            recipe["profile"], height_mm, folder, recipe["colour"], recipe["wall_mm"]
+        )
+    except ValueError as error:  # for example a wall that does not fit the new height
         raise ShapeError(str(error)) from error
 
 

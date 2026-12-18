@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="{{token}}">
 <title>{{name}} · resizing3d</title>
 <script type="module" src="/model-viewer.min.js"></script>
 <style>
@@ -19,6 +20,18 @@
     border-bottom: 1px solid var(--line); }
   .panel img, .panel model-viewer { display: block; width: 100%; height: 420px; }
   .panel img { object-fit: contain; }
+  .left { display: grid; gap: 16px; align-content: start; }
+  .panel.editor { min-height: 0; }
+  .editor-body { padding: 12px 14px 14px; display: grid; gap: 8px; }
+  .editor-body p { margin: 0; }
+  .row { display: flex; gap: 8px; }
+  .row input { flex: 1; min-width: 0; }
+  input, select, button { font: inherit; padding: 6px 10px; border-radius: 8px;
+    border: 1px solid var(--line); background: transparent; color: inherit; }
+  button { cursor: pointer; font-weight: 600; }
+  button:disabled { cursor: not-allowed; opacity: .45; }
+  #status { color: var(--muted); font-size: .9rem; min-height: 1.4em; }
+  #status.error { color: #d33; }
   .hint { color: var(--muted); font-size: .9rem; margin: 12px 2px 24px; }
   ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
   li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px;
@@ -30,12 +43,15 @@
 <body>
 <main>
   <h1>{{name}}</h1>
-  <p class="size">{{size}}</p>
+  <p class="size" id="size" data-h="{{height_mm}}" data-w="{{width_mm}}">{{size}}</p>
   <div class="grid">
-    {{photo}}
+    <div class="left">
+      {{photo}}
+      {{editor}}
+    </div>
     <section class="panel">
       <h2 data-t="model">3D model</h2>
-      <model-viewer src="{{glb}}" alt="3D model of {{name}}" camera-controls auto-rotate
+      <model-viewer id="model" src="{{glb}}" alt="3D model of {{name}}" camera-controls auto-rotate
         shadow-intensity="1" interaction-prompt="none"></model-viewer>
     </section>
   </div>
@@ -46,7 +62,10 @@
   // The page speaks Spanish to browsers set to Spanish, and English to the rest.
   const words = {
     es: {
-      model: "Modelo 3D", photo: "Foto",
+      model: "Modelo 3D", photo: "Foto", edit: "Altura", current: "Altura actual:",
+      newheight: "Nueva altura", regenerate: "Volver a generar", working: "Generando...",
+      done: "Listo: el modelo y los archivos tienen la nueva altura.",
+      high: "de alto", wide: "de ancho",
       hint: "Arrastra para girar, usa la rueda para acercar. Todo corre en tu computadora.",
       glb: "para la web y la realidad aumentada (metros)",
       obj: "para editar en Blender u otros programas (metros)",
@@ -54,12 +73,69 @@
       stl: "para imprimir en 3D (milímetros, de pie)",
     },
   };
-  const table = words[(navigator.language || "en").slice(0, 2)];
-  if (table) {
+  const table = words[(navigator.language || "en").slice(0, 2)] || {};
+  const say = (key, fallback) => table[key] || fallback;
+  if (table.hint) {
     document.documentElement.lang = "es";
     for (const node of document.querySelectorAll("[data-t]")) {
       node.textContent = table[node.dataset.t] || node.textContent;
     }
+  }
+  const trim = (value) => String(Number(value.toFixed(2)));
+  const size = document.getElementById("size");
+  const showSize = (height, width) => {
+    size.dataset.h = height;
+    size.dataset.w = width;
+    size.textContent = `${Math.round(height)} mm ${say("high", "high")} · ` +
+      `${Math.round(width)} mm ${say("wide", "wide")}`;
+  };
+  showSize(Number(size.dataset.h), Number(size.dataset.w));
+
+  // Changing the height: the server builds the model again from the saved outline.
+  const editor = document.getElementById("editor");
+  if (editor) {
+    const factor = { mm: 1, cm: 10, m: 1000, in: 25.4 };
+    const field = document.getElementById("value");
+    const unit = document.getElementById("unit");
+    const go = document.getElementById("go");
+    const status = document.getElementById("status");
+    const current = document.getElementById("current");
+    const token = document.querySelector('meta[name="token"]').content;
+    let heightMm = Number(editor.dataset.height);
+
+    const refresh = () => {
+      const wanted = Number(field.value) * factor[unit.value];
+      go.disabled = !(field.value !== "" && wanted > 0 &&
+        Math.abs(wanted - heightMm) > 1e-6 * heightMm);
+    };
+    field.addEventListener("input", refresh);
+    unit.addEventListener("change", refresh);
+
+    go.addEventListener("click", async () => {
+      go.disabled = true;
+      status.className = "";
+      status.textContent = say("working", "Working...");
+      try {
+        const reply = await fetch("/regenerate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Token": token },
+          body: JSON.stringify({ height: Number(field.value), unit: unit.value }),
+        });
+        const data = await reply.json();
+        if (!reply.ok) throw new Error(data.error || reply.statusText);
+        heightMm = data.height_mm;
+        current.textContent = `${trim(heightMm)} mm`;
+        showSize(data.height_mm, data.width_mm);
+        const model = document.getElementById("model");
+        // A new address makes the viewer load the new file instead of the cached one.
+        model.src = model.getAttribute("src").split("?")[0] + "?v=" + Date.now();
+        status.textContent = say("done", "Done: the model and its files have the new height.");
+      } catch (error) {
+        status.className = "error";
+        status.textContent = error.message;
+      }
+      refresh();
+    });
   }
 </script>
 </body>

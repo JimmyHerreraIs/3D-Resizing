@@ -1,3 +1,4 @@
+import json
 import threading
 import urllib.error
 import urllib.request
@@ -8,7 +9,7 @@ import pytest
 from resizing3d import cli, viewer
 from resizing3d.background import Cutout
 from resizing3d.profile import measure_profile
-from resizing3d.shape import build_model
+from resizing3d.shape import build_model, glb_size
 from resizing3d.viewer import ViewerError, build_page, make_server
 
 
@@ -142,3 +143,126 @@ def test_a_missing_folder_says_it_does_not_exist(capsys):
     assert viewer.main(["botella", "--no-browser"]) == 1
 
     assert "botella does not exist" in capsys.readouterr().err
+
+
+def post(
+    server, body, token=True, origin=True, content_type="application/json", path="/regenerate"
+):
+    """Send the request the page sends, with each piece optional so it can be left out."""
+    port = server.server_address[1]
+    data = body if isinstance(body, bytes) else json.dumps(body).encode()
+    request = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=data, method="POST")
+    request.add_header("Content-Type", content_type)
+    if token:
+        request.add_header("X-Token", token if isinstance(token, str) else server.token)
+    if origin:
+        request.add_header(
+            "Origin", origin if isinstance(origin, str) else f"http://127.0.0.1:{port}"
+        )
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            return response.status, json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        return error.code, json.loads(error.read())
+
+
+def test_the_page_has_the_edit_box_and_the_secret_for_it(server):
+    page = get(server, "/")[1].decode()
+
+    assert 'id="editor"' in page and 'data-height="300"' in page
+    assert f'name="token" content="{server.token}"' in page
+    assert "{{" not in page  # every placeholder was filled
+
+
+def test_the_page_asks_for_a_new_height_and_gets_the_model_rebuilt(server, tmp_path):
+    status, reply = post(server, {"height": 60, "unit": "cm"})
+
+    assert status == 200
+    assert reply["height_mm"] == pytest.approx(600, abs=0.1)
+    assert reply["width_mm"] == pytest.approx(300, abs=0.2)
+    assert glb_size(tmp_path / "vase" / "vase.glb")[1] == pytest.approx(0.6, abs=1e-4)
+    # The page, asked again, already shows the new size and height.
+    page = get(server, "/")[1].decode()
+    assert "600 mm high · 300 mm wide" in page and 'data-height="600"' in page
+    assert get(server, "/vase.glb")[1] == (tmp_path / "vase" / "vase.glb").read_bytes()
+
+
+@pytest.mark.parametrize(
+    "options,status",
+    [
+        ({"token": False}, 403),  # no secret
+        ({"token": "wrong"}, 403),
+        ({"origin": False}, 403),  # not sent by a page
+        ({"origin": "https://evil.example"}, 403),  # sent by another site
+        ({"content_type": "text/plain"}, 415),  # what a plain form can send
+        ({"path": "/other"}, 404),
+    ],
+)
+def test_only_our_own_page_may_ask_for_a_change(server, tmp_path, options, status):
+    before = (tmp_path / "vase" / "vase.glb").read_bytes()
+
+    assert post(server, {"height": 60, "unit": "cm"}, **options)[0] == status
+
+    assert (tmp_path / "vase" / "vase.glb").read_bytes() == before
+
+
+def test_a_made_up_host_cannot_ask_either(server):
+    port = server.server_address[1]
+    request = urllib.request.Request(
+        f"http://127.0.0.1:{port}/regenerate",
+        data=b'{"height": 60, "unit": "cm"}',
+        method="POST",
+        headers={
+            "Host": "evil.example",
+            "Origin": "http://evil.example",
+            "Content-Type": "application/json",
+            "X-Token": server.token,
+        },
+    )
+
+    with pytest.raises(urllib.error.HTTPError) as refused:
+        urllib.request.urlopen(request, timeout=5)
+
+    assert refused.value.code == 403
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"height": 0, "unit": "mm"},
+        {"height": 99999, "unit": "m"},
+        {"height": 20, "unit": "yards"},
+        {"height": "20", "unit": "cm"},
+        {"unit": "cm"},
+        [1, 2],
+        b"not json",
+    ],
+)
+def test_a_bad_request_is_explained_and_changes_nothing(server, tmp_path, body):
+    before = (tmp_path / "vase" / "vase.glb").read_bytes()
+
+    status, reply = post(server, body)
+
+    assert status == 400 and reply["error"]
+    assert (tmp_path / "vase" / "vase.glb").read_bytes() == before
+
+
+def test_a_big_request_is_refused(server):
+    assert post(server, b"x" * 5000)[0] == 413
+
+
+def test_a_folder_made_before_this_change_opens_without_the_edit_box(tmp_path):
+    folder = model_folder(tmp_path)
+    (folder / "model.json").unlink()
+    server = make_server(folder)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        page = get(server, "/")[1].decode()
+        status, reply = post(server, {"height": 60, "unit": "cm"})
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    assert 'id="editor"' not in page and "<h1>vase</h1>" in page
+    assert status == 400 and "without its outline" in reply["error"]
