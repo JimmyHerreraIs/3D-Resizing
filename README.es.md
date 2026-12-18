@@ -4,9 +4,9 @@ Convierte la foto de un producto y su altura real en un modelo 3D a tamaño real
 
 [English](README.md) · Español
 
-> **Estado: en desarrollo.** Todavía no hay una versión publicada. La v0.1
-> convierte la foto de un objeto redondo en una malla GLB cerrada y a escala
-> real.
+> **Estado: v0.1.0.** La foto de un objeto redondo y su altura real se
+> convierten en una malla GLB a escala real. Mira los
+> [límites conocidos](CHANGELOG.md).
 
 ## El problema
 
@@ -48,7 +48,7 @@ uno redondo y macizo.
 
 | Versión | Meta |
 |---|---|
-| v0.1 | De foto y altura a un GLB a tamaño real de un objeto redondo |
+| v0.1 (hecho) | De foto y altura a un GLB a tamaño real de un objeto redondo |
 | v0.2 | Demo web con realidad aumentada |
 | v0.3 | Cajas y etiquetas |
 | v0.4 | Relieve descrito por un modelo de visión |

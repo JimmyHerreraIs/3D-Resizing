@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "resizing3d"
-version = "0.0.0"
+version = "0.1.0"
 description = "Turn a product photo and its real height into a true-to-size 3D model"
 readme = "README.md"
 license = "MIT"
