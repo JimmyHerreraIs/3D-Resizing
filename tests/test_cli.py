@@ -158,6 +158,7 @@ def test_the_folder_gets_the_three_files_and_says_what_each_is_for(monkeypatch, 
     assert cli.main(["vase.png", "--height", "300", "-o", str(folder)]) == 0
 
     assert sorted(path.name for path in folder.iterdir()) == [
+        "model.json",
         "vase.glb",
         "vase.mtl",
         "vase.obj",

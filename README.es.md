@@ -48,6 +48,13 @@ es que sí; `--view` evita la pregunta). Para verlo después, ejecuta
 `resizing3d view florero`: abre en tu navegador una
 página con la foto y el modelo lado a lado, para girar y acercar. La página solo se
 sirve en tu computadora (`127.0.0.1`) y funciona sin internet. Ctrl+C la detiene.
+
+¿Escribiste mal la altura? Bajo la foto, la página muestra la altura actual. Escribe
+una nueva, elige mm, cm, m o in y pulsa **Volver a generar**: el GLB, el OBJ y el STL
+se construyen de nuevo con esa altura, sin elegir otra vez la foto. Un modelo hueco
+conserva el grosor de sus paredes en milímetros: un objeto más alto es más alto, no
+más grueso. Funciona porque cada carpeta guarda `model.json`, el contorno medido en
+números (nunca la foto); las carpetas hechas antes de esto se abren sin esa caja.
 El modelo que quita el fondo viene incluido y tus fotos no salen de tu
 computadora.
 

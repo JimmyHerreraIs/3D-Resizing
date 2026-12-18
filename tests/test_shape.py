@@ -3,11 +3,16 @@ import pytest
 
 from resizing3d.profile import measure_profile
 from resizing3d.shape import (
+    ShapeError,
     build_glb,
+    build_model,
     closed_outline,
     glb_size,
+    height_in_mm,
     hollow_outline,
+    load_recipe,
     read_gltf,
+    regenerate,
     to_millimetres,
 )
 
@@ -91,3 +96,99 @@ def test_the_wall_must_fit_the_object(wall):
 def test_a_wall_thicker_than_the_narrowest_part_is_refused():
     with pytest.raises(ValueError, match="too thick"):
         hollow_outline([(40.0, 0.0), (5.0, 100.0)], wall_mm=4.5)
+
+
+@pytest.mark.parametrize(
+    "value,unit,expected",
+    [(200, "mm", 200), (20, "cm", 200), (0.2, "m", 200), (8, "in", 203.2), (30.5, "cm", 305)],
+)
+def test_heights_in_any_unit_become_millimetres(value, unit, expected):
+    assert height_in_mm(value, unit) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "value,unit",
+    [
+        (0.5, "mm"),
+        (20_000, "mm"),
+        (11, "m"),
+        (0, "cm"),
+        (-3, "cm"),
+        (float("nan"), "mm"),
+        (True, "mm"),
+        ("20", "cm"),
+        (20, "yards"),
+    ],
+)
+def test_a_height_out_of_range_or_with_a_wrong_unit_is_refused(value, unit):
+    with pytest.raises(ValueError):
+        height_in_mm(value, unit)
+
+
+def test_a_model_keeps_its_outline_for_a_later_change(tmp_path):
+    folder = tmp_path / "vase"
+    build_model(cylinder(), 300, folder, colour=(0.2, 0.4, 0.8), wall_mm=3)
+
+    recipe = load_recipe(folder)
+
+    assert recipe["height_mm"] == 300 and recipe["wall_mm"] == 3
+    assert recipe["colour"] == (0.2, 0.4, 0.8)
+    assert recipe["profile"].height_px == 160
+    assert list(recipe["profile"].radii_px) == pytest.approx(list(cylinder().radii_px))
+
+
+def test_a_folder_without_a_recipe_has_none_and_cannot_change(tmp_path):
+    folder = tmp_path / "old"
+    folder.mkdir()
+
+    assert load_recipe(folder) is None
+    with pytest.raises(ShapeError, match="without its outline"):
+        regenerate(folder, 500)
+
+
+def test_a_damaged_recipe_is_explained(tmp_path):
+    folder = tmp_path / "bad"
+    folder.mkdir()
+    (folder / "model.json").write_text('{"radii_px": "oops"}', "utf-8")
+
+    with pytest.raises(ShapeError, match="damaged"):
+        load_recipe(folder)
+
+
+def test_a_taller_model_is_the_same_shape_scaled(tmp_path):
+    folder = tmp_path / "vase"
+    files = build_model(cylinder(), 300, folder)
+    before = glb_size(files["glb"])
+
+    regenerate(folder, 600)
+
+    after = glb_size(files["glb"])
+    assert after == pytest.approx(tuple(2 * side for side in before), rel=1e-4)
+    assert load_recipe(folder)["height_mm"] == 600
+
+
+def test_a_taller_hollow_model_keeps_the_thickness_of_its_walls(tmp_path):
+    folder = tmp_path / "bottle"
+    files = build_model(cylinder(), 300, folder, wall_mm=3)
+
+    regenerate(folder, 600)
+
+    # The wall is 3 mm at any height, so the hollow volume grows with the object but the
+    # material (outer minus inner) does not double in thickness: check the recipe and the
+    # inner radius straight from the outline.
+    assert load_recipe(folder)["wall_mm"] == 3
+    outline = hollow_outline(to_millimetres(cylinder(), 600), 3)
+    assert min(r for r, z in outline if r > 0) == pytest.approx(150 - 3)
+    assert glb_size(files["glb"])[1] == pytest.approx(0.6, abs=1e-4)
+
+
+def test_a_wall_that_no_longer_fits_the_new_height_is_refused_and_nothing_changes(tmp_path):
+    folder = tmp_path / "bottle"
+    files = build_model(cylinder(), 300, folder, wall_mm=3)
+    before = files["glb"].read_bytes()
+
+    with pytest.raises(ShapeError, match="wall"):
+        regenerate(folder, 5)  # half of 5 mm is less than the 3 mm wall
+
+    assert files["glb"].read_bytes() == before
+    assert load_recipe(folder)["height_mm"] == 300

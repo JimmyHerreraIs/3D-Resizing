@@ -1,19 +1,25 @@
 """Show a model folder in the browser, from a tiny server that only listens on this computer.
 
 The page, the viewer library and the model files are served by name from a fixed list, so
-nothing else on the disk can be reached through it.
+nothing else on the disk can be reached through it. The page can also ask for the model to be
+built again at another height; that one request that changes files only answers the page
+itself (see `do_POST`).
 """
 
 import argparse
+import hmac
 import html
+import json
+import secrets
 import sys
+import threading
 import webbrowser
 from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 
-from resizing3d.shape import glb_size
+from resizing3d.shape import ShapeError, glb_size, height_in_mm, load_recipe, regenerate
 
 ASSETS = Path(__file__).resolve().parent / "web"
 LOCAL = "127.0.0.1"
@@ -53,7 +59,12 @@ def find_files(folder: Path) -> tuple[Path, Path | None]:
     return glb, (photos[0] if photos else None)
 
 
-def build_page(folder: Path) -> tuple[str, dict[str, Path]]:
+def number(value: float) -> str:
+    """Write a measure without useless decimals: 200.0 is 200, 87.456 is 87.46."""
+    return f"{value:.2f}".rstrip("0").rstrip(".")
+
+
+def build_page(folder: Path, token: str = "") -> tuple[str, dict[str, Path]]:
     """Return the page and the files it may serve, keyed by the URL path."""
     glb, photo = find_files(folder)
     name = glb.stem
@@ -76,25 +87,48 @@ def build_page(folder: Path) -> tuple[str, dict[str, Path]]:
             f'<li><a href="/{quote(path.name)}" download>{html.escape(path.name)}</a>'
             f'<span data-t="{key}">{use}</span></li>'
         )
+    try:
+        recipe = load_recipe(folder)
+    except ShapeError:
+        recipe = None  # a damaged recipe only means no edit box
+    editor = ""
+    if recipe is not None:  # a folder made without its outline has nothing to rebuild from
+        editor = (
+            (ASSETS / "editor.html")
+            .read_text("utf-8")
+            .replace("{{height}}", number(recipe["height_mm"]))
+        )
     page = (ASSETS / "index.html").read_text("utf-8")
-    for token, value in {
+    for placeholder, value in {
         "{{name}}": html.escape(name),
         "{{size}}": f"{height:.0f} mm high · {width:.0f} mm wide",
+        "{{height_mm}}": f"{height:.4f}",
+        "{{width_mm}}": f"{width:.4f}",
         "{{glb}}": "/" + quote(glb.name),
         "{{photo}}": photo_panel,
+        "{{editor}}": editor,
+        "{{token}}": html.escape(token),
         "{{downloads}}": "".join(downloads),
     }.items():
-        page = page.replace(token, value)
+        page = page.replace(placeholder, value)
     return page, files
 
 
 class _Server(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, port: int, page: str, files: dict[str, Path]):
+    def __init__(self, port: int, folder: Path):
         super().__init__((LOCAL, port), _Handler)  # only this computer can connect
-        self.page, self.files = page, files
+        self.folder = folder
+        # A secret that only the page we serve knows: other web pages cannot guess it.
+        self.token = secrets.token_urlsafe(24)
+        self.changing = threading.Lock()  # one rebuild at a time
+        self.refresh()
         self.hosts = {f"{LOCAL}:{self.server_address[1]}", f"localhost:{self.server_address[1]}"}
+
+    def refresh(self) -> None:
+        """Read the folder again, so the page shows the files as they are now."""
+        self.page, self.files = build_page(self.folder, self.token)
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -111,6 +145,50 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(body)
+
+    def _send_json(self, status: int, data: dict):
+        self._send(status, json.dumps(data).encode(), "application/json")
+
+    def do_POST(self):
+        """Build the model again at another height. Only our own page may ask for it.
+
+        This changes files, so it is stricter than the pages that only read: a web page on
+        the internet can make the browser send a request to this address. It is refused
+        unless it comes from our origin, says it is JSON (a form cannot) and carries the
+        token that only our page was given.
+        """
+        server = self.server
+        if self.headers.get("Host") not in server.hosts:
+            return self._send_json(403, {"error": "Forbidden"})
+        if self.headers.get("Origin") not in {f"http://{host}" for host in server.hosts}:
+            return self._send_json(403, {"error": "Forbidden"})
+        if urlsplit(self.path).path != "/regenerate":
+            return self._send_json(404, {"error": "Not found"})
+        if not hmac.compare_digest(self.headers.get("X-Token", ""), server.token):
+            return self._send_json(403, {"error": "Forbidden"})
+        if not (self.headers.get("Content-Type") or "").startswith("application/json"):
+            return self._send_json(415, {"error": "Send JSON"})
+        try:
+            length = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            return self._send_json(411, {"error": "Content-Length is needed"})
+        if not 0 < length <= 1024:  # a height and a unit need a few bytes
+            return self._send_json(413, {"error": "Request too large"})
+        try:
+            asked = json.loads(self.rfile.read(length))
+            height_mm = height_in_mm(asked["height"], asked["unit"])
+        except (ValueError, KeyError, TypeError) as error:
+            message = str(error) if isinstance(error, ValueError) else "Send a height and a unit"
+            return self._send_json(400, {"error": message})
+        with server.changing:
+            try:
+                regenerate(server.folder, height_mm)
+                server.refresh()
+            except (ShapeError, ViewerError, OSError) as error:
+                return self._send_json(400, {"error": str(error)})
+            glb, _ = find_files(server.folder)
+        width, height, _ = (side * 1000 for side in glb_size(glb))
+        return self._send_json(200, {"height_mm": height, "width_mm": width})
 
     def do_GET(self):
         # A page on the internet can point a made-up name at this computer and ask for
@@ -133,8 +211,9 @@ class _Handler(BaseHTTPRequestHandler):
 
 def make_server(folder: Path, port: int = 0) -> ThreadingHTTPServer:
     """Prepare the server for a model folder. Port 0 lets the system choose a free one."""
-    page, files = build_page(Path(folder).resolve())
-    return _Server(port, page, files)
+    folder = Path(folder).resolve()
+    find_files(folder)  # fails early, with a clear message, if there is nothing to show
+    return _Server(port, folder)
 
 
 def serve(

@@ -1,0 +1,18 @@
+<section class="panel editor" id="editor" data-height="{{height}}">
+      <h2 data-t="edit">Height</h2>
+      <div class="editor-body">
+        <p><span data-t="current">Current height:</span> <strong id="current">{{height}} mm</strong></p>
+        <label for="value" data-t="newheight">New height</label>
+        <div class="row">
+          <input id="value" type="number" min="0" step="any" value="{{height}}" inputmode="decimal">
+          <select id="unit" aria-label="Unit">
+            <option value="mm">mm</option>
+            <option value="cm">cm</option>
+            <option value="m">m</option>
+            <option value="in">in</option>
+          </select>
+        </div>
+        <button id="go" type="button" disabled data-t="regenerate">Regenerate</button>
+        <p id="status" role="status"></p>
+      </div>
+    </section>

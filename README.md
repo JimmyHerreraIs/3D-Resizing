@@ -43,7 +43,14 @@ The folder also keeps a copy of your photo. Use `-o folder` to choose the folder
 When the model is ready the tool asks if you want to see it now (Enter means yes;
 `--view` skips the question). To look at it later, run `resizing3d view vase`: it opens a page in your browser
 with the photo and the model side by side, to rotate and zoom. The page is served
-only on your computer (`127.0.0.1`) and works offline. Press Ctrl+C to stop it. The
+only on your computer (`127.0.0.1`) and works offline. Press Ctrl+C to stop it.
+
+Typed the wrong height? Under the photo, the page shows the current height. Write
+a new one, choose mm, cm, m or in, and press **Regenerate**: the GLB, OBJ and STL
+are built again at that height, without choosing the photo again. A hollow model
+keeps its wall thickness in millimetres, so a taller object is taller, not thicker.
+This works because each folder keeps `model.json`, the measured outline in numbers
+(never the photo); folders made before this feature open without the edit box. The
 background model is included, and your photos stay on your computer.
 
 For a bottle, a vase or a cup, add `--hollow 2.5` to get walls 2.5 mm thick, a
