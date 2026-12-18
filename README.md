@@ -16,14 +16,16 @@ photo plus one real dimension describes the whole shape.
 
 ## Quick start
 
-You need Python 3.11+ and Git.
+You need Python 3.11+ and Git. One command installs the tool, with its background
+model, and gives you `resizing3d`:
 
 ```bash
-git clone https://github.com/JimmyHerreraIs/3D-Resizing.git
-cd 3D-Resizing
-pip install -e ".[photo]"
+pipx install git+https://github.com/JimmyHerreraIs/3D-Resizing
 resizing3d vase.jpg --height 300
 ```
+
+No `pipx`? Use `pip install git+https://github.com/JimmyHerreraIs/3D-Resizing`,
+better inside a virtual environment.
 
 This writes `vase.glb` at real size and prints each step while it works. The
 background model is included, and your photos stay on your computer.
@@ -44,10 +46,11 @@ shaped vase, for example) comes out as a solid round one.
 | Version | Goal |
 |---|---|
 | v0.1 (done) | Photo and height to a true-to-size GLB of a round object |
-| v0.2 | Web demo with augmented reality |
+| v0.2 | Local tool: one-command install, file picker, GLB, OBJ and STL, local viewer |
 | v0.3 | Boxes and product labels |
 | v0.4 | Surface relief described by a vision model |
 | v0.5 | Free-form objects through a generative model |
+| Later | Web demo with augmented reality |
 
 ## Credits
 

@@ -11,6 +11,11 @@ the project uses [Semantic Versioning](https://semver.org/).
   Sculta program are no longer needed. Sizes and triangle counts match v0.1.0 and
   the files pass the Khronos glTF validator without errors or warnings.
 - The colour of the photo is stored in linear light, as glTF expects.
+- One command installs the tool with everything it needs, including the background
+  model: `pipx install git+https://github.com/JimmyHerreraIs/3D-Resizing`. The
+  `photo` extra is gone because its libraries are now normal dependencies.
+- CI builds the package, installs it in a clean environment and converts a drawn
+  bottle of known size through the installed command.
 
 ### Removed
 

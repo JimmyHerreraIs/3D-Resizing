@@ -9,16 +9,17 @@ description = "Turn a product photo and its real height into a true-to-size 3D m
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
-dependencies = ["numpy>=2"]
+dependencies = [
+    "numpy>=2",
+    "onnxruntime>=1.18",
+    # LayerKit is installed from a pinned Git commit.
+    "layerkit @ git+https://github.com/JimmyHerreraIs/layerkit.git@d298655715e29009ea7879b48741020e52c955ac",
+]
 
 [project.scripts]
 resizing3d = "resizing3d.cli:main"
 
 [project.optional-dependencies]
-photo = [
-    "onnxruntime>=1.18",
-    "layerkit @ git+https://github.com/JimmyHerreraIs/layerkit.git@d298655715e29009ea7879b48741020e52c955ac",
-]
 dev = ["pillow>=10.3", "pytest>=8", "ruff>=0.8"]
 
 [tool.hatch.metadata]

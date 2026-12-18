@@ -17,14 +17,16 @@ su contorno en una foto y una medida real describen la forma completa.
 
 ## Inicio rápido
 
-Necesitas Python 3.11+ y Git.
+Necesitas Python 3.11+ y Git. Un solo comando instala la herramienta, con su
+modelo que quita el fondo, y te da `resizing3d`:
 
 ```bash
-git clone https://github.com/JimmyHerreraIs/3D-Resizing.git
-cd 3D-Resizing
-pip install -e ".[photo]"
+pipx install git+https://github.com/JimmyHerreraIs/3D-Resizing
 resizing3d florero.jpg --height 300
 ```
+
+¿Sin `pipx`? Usa `pip install git+https://github.com/JimmyHerreraIs/3D-Resizing`,
+mejor dentro de un entorno virtual.
 
 Esto genera `florero.glb` a tamaño real y muestra cada paso mientras trabaja.
 El modelo que quita el fondo viene incluido y tus fotos no salen de tu
@@ -48,10 +50,11 @@ uno redondo y macizo.
 | Versión | Meta |
 |---|---|
 | v0.1 (hecho) | De foto y altura a un GLB a tamaño real de un objeto redondo |
-| v0.2 | Demo web con realidad aumentada |
+| v0.2 | Herramienta local: instalación en un comando, selector de archivo, GLB, OBJ y STL, visor local |
 | v0.3 | Cajas y etiquetas |
 | v0.4 | Relieve descrito por un modelo de visión |
 | v0.5 | Objetos libres con un modelo generativo |
+| Más adelante | Demo web con realidad aumentada |
 
 ## Créditos
 

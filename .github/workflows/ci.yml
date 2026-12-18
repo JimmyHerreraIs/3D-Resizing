@@ -23,6 +23,12 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+      - name: Install the package in a clean environment and use it
+        run: |
+          pip wheel . --no-deps --wheel-dir "$RUNNER_TEMP/dist"
+          python -m venv "$RUNNER_TEMP/clean"
+          "$RUNNER_TEMP/clean/bin/python" -m pip install "$RUNNER_TEMP"/dist/*.whl
+          "$RUNNER_TEMP/clean/bin/python" scripts/smoke_install.py
   secrets:
     runs-on: ubuntu-latest
     timeout-minutes: 10
