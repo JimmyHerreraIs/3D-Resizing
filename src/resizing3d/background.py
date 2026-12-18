@@ -10,6 +10,8 @@ from pathlib import Path
 
 import numpy as np
 
+from resizing3d.profile import largest_piece
+
 Colour = tuple[float, float, float]
 
 
@@ -60,4 +62,5 @@ def silhouette_from_photo(photo: Path, report: Callable[[str], None] = print) ->
     except layerkit.LayerkitError as error:
         raise BackgroundError(str(error)) from error
     # Alpha is the opacity of each pixel, from 0 to 255. Keep the mostly opaque ones.
-    return Cutout(mask=subject[:, :, 3] > 127, colour=median_colour(subject))
+    mask = largest_piece(subject[:, :, 3] > 127)
+    return Cutout(mask=mask, colour=median_colour(subject))

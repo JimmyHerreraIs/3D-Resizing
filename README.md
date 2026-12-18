@@ -33,7 +33,7 @@ For a bottle, a vase or a cup, add `--hollow 2.5` to get walls 2.5 mm thick, a
 floor and an open mouth. Without it the model is solid.
 
 **For a good result:** an object that is the same all around, a plain
-contrasting background, soft light without hard shadows, the camera level with
+contrasting background without frames or borders, soft light without hard shadows, the camera level with
 the middle of the object and far away using zoom.
 
 **Current limits:** round objects only, one flat colour (the median colour of

@@ -35,7 +35,7 @@ Para una botella, un florero o un vaso, agrega `--hollow 2.5` y tendrá paredes
 de 2,5 mm, fondo y la boca abierta. Sin esa opción el modelo es macizo.
 
 **Para un buen resultado:** un objeto igual por todos lados, fondo liso que
-contraste, luz suave sin sombras duras, y la cámara a la altura de la mitad del
+contraste y sin marcos ni bordes, luz suave sin sombras duras, y la cámara a la altura de la mitad del
 objeto, de lejos y con zoom.
 
 **Límites actuales:** solo objetos redondos, un solo color liso (el color
