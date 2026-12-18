@@ -27,6 +27,9 @@ resizing3d vase.jpg --height 300
 No `pipx`? Use `pip install git+https://github.com/JimmyHerreraIs/3D-Resizing`,
 better inside a virtual environment.
 
+Or run `resizing3d` alone: a window asks for the photo, the terminal asks for the
+height, and the model is saved next to the photo.
+
 This writes `vase.glb` at real size and prints each step while it works. The
 background model is included, and your photos stay on your computer.
 

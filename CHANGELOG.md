@@ -17,6 +17,10 @@ the project uses [Semantic Versioning](https://semver.org/).
 - CI builds the package, installs it in a clean environment and converts a drawn
   bottle of known size through the installed command.
 
+- `resizing3d` with no photo opens the file picker of the system, and with no
+  `--height` it asks for the height in the terminal (a comma works as a decimal
+  point). A picked photo gets its model saved next to it.
+
 ### Removed
 
 - The dependency on Sculta (GPL-3.0), `package.json` and the Node.js steps in CI.

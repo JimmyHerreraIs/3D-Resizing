@@ -117,3 +117,37 @@ def test_a_wall_that_does_not_fit_is_reported(monkeypatch, tmp_path, capsys):
 
     assert code == cli.EXIT_ERROR
     assert "wall" in capsys.readouterr().err.lower()
+
+
+def test_without_a_photo_the_picker_opens_and_the_model_goes_next_to_it(monkeypatch, tmp_path):
+    use_mask(monkeypatch, round_mask())
+    photo = tmp_path / "vase.jpg"
+    monkeypatch.setattr(cli, "pick_photo", lambda: photo)
+
+    assert cli.main(["--height", "300"]) == 0
+    assert (tmp_path / "vase.glb").is_file()
+
+
+def test_cancelling_the_picker_ends_quietly(monkeypatch, capsys):
+    monkeypatch.setattr(cli, "pick_photo", lambda: None)
+
+    assert cli.main(["--height", "300"]) == 0
+    assert "nothing to do" in capsys.readouterr().err
+
+
+def test_without_a_height_it_is_asked(monkeypatch, tmp_path, capsys):
+    use_mask(monkeypatch, round_mask())
+    monkeypatch.setattr(cli, "ask_height", lambda: 300.0)
+
+    assert cli.main(["vase.png", "-o", str(tmp_path / "vase.glb")]) == 0
+    assert "300 mm high" in capsys.readouterr().out
+
+
+def test_a_picker_that_cannot_open_is_reported(monkeypatch, capsys):
+    def broken():
+        raise cli.PromptError("The file picker cannot open here. Give the photo path instead")
+
+    monkeypatch.setattr(cli, "pick_photo", broken)
+
+    assert cli.main(["--height", "300"]) == cli.EXIT_ERROR
+    assert "photo path" in capsys.readouterr().err
