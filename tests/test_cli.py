@@ -96,3 +96,24 @@ def test_the_photo_colour_reaches_the_model(monkeypatch, tmp_path):
         "baseColorFactor"
     ]
     assert blue > green > red
+
+
+def test_hollow_is_optional_and_announced(monkeypatch, tmp_path, capsys):
+    use_mask(monkeypatch, round_mask())
+
+    assert cli.main(["a.png", "--height", "300", "-o", str(tmp_path / "a.glb")]) == 0
+    assert "the top is closed" in capsys.readouterr().out
+
+    assert (
+        cli.main(["a.png", "--height", "300", "--hollow", "3", "-o", str(tmp_path / "b.glb")]) == 0
+    )
+    assert "hollow, 3 mm walls, open top" in capsys.readouterr().out
+
+
+def test_a_wall_that_does_not_fit_is_reported(monkeypatch, tmp_path, capsys):
+    use_mask(monkeypatch, round_mask())
+
+    code = cli.main(["a.png", "--height", "300", "--hollow", "500", "-o", str(tmp_path / "a.glb")])
+
+    assert code == cli.EXIT_ERROR
+    assert "wall" in capsys.readouterr().err.lower()

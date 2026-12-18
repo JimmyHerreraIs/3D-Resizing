@@ -30,6 +30,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--height", type=float, required=True, help="real height in millimetres")
     parser.add_argument("-o", "--output", type=Path, help="GLB to write (default: <photo>.glb)")
     parser.add_argument(
+        "--hollow",
+        type=float,
+        metavar="WALL_MM",
+        help="make it a container with this wall thickness in millimetres and an open top",
+    )
+    parser.add_argument(
         "--force", action="store_true", help="build even if the object does not look round"
     )
     args = parser.parse_args(argv)
@@ -46,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             return EXIT_NOT_ROUND
         report("Measuring the outline and building the model...")
-        build_glb(measure_profile(mask), args.height, output, cutout.colour)
+        build_glb(measure_profile(mask), args.height, output, cutout.colour, args.hollow)
     except (BackgroundError, ShapeError, ValueError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return EXIT_ERROR
@@ -54,6 +60,11 @@ def main(argv: list[str] | None = None) -> int:
     width, height, _ = (side * 1000 for side in glb_size(output))
     print(f"Saved {output}: {height:.0f} mm high, {width:.0f} mm wide")
     # Always say how the model was made and what it cannot show.
-    print("Route: measured outline, no AI shape. One flat colour, no relief; the top is closed.")
+    body = (
+        "solid, the top is closed"
+        if args.hollow is None
+        else f"hollow, {args.hollow:g} mm walls, open top"
+    )
+    print(f"Route: measured outline, no AI shape. One flat colour, no relief; {body}.")
     print("Assumes it is round seen from above: flat or pierced objects come out solid.")
     return 0

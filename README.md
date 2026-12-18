@@ -29,12 +29,15 @@ resizing3d vase.jpg --height 300
 This writes `vase.glb` at real size and prints each step while it works. The
 background model is included, and your photos stay on your computer.
 
+For a bottle, a vase or a cup, add `--hollow 2.5` to get walls 2.5 mm thick, a
+floor and an open mouth. Without it the model is solid.
+
 **For a good result:** an object that is the same all around, a plain
 contrasting background, soft light without hard shadows, the camera level with
 the middle of the object and far away using zoom.
 
 **Current limits:** round objects only, one flat colour (the median colour of
-the photo, no labels or prints), no relief, and the top is closed. One front photo cannot show depth, so a flat or pierced object (a ring
+the photo, no labels or prints), no relief, and the top is closed unless you use `--hollow`. One front photo cannot show depth, so a flat or pierced object (a ring
 shaped vase, for example) comes out as a solid round one.
 
 ## Roadmap

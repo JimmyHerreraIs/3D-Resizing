@@ -11,6 +11,8 @@ import struct
 import subprocess
 from pathlib import Path
 
+import numpy as np
+
 from resizing3d.profile import Profile, smooth
 
 SEGMENTS = 96
@@ -34,12 +36,37 @@ def to_millimetres(profile: Profile, height_mm: float) -> list[tuple[float, floa
     return [(float(r) * scale, i / last * height_mm) for i, r in enumerate(radii[::-1])]
 
 
+def hollow_outline(points: list[tuple[float, float]], wall_mm: float) -> list[tuple[float, float]]:
+    """Return a closed outline that goes up the outer wall and down the inner one.
+
+    Spun around the axis it gives a container: walls `wall_mm` thick, a floor of
+    the same thickness and an open mouth. The inner wall is the outer one moved
+    `wall_mm` toward the axis, so on steep slopes it is a little thinner.
+    """
+    height = points[-1][1]
+    if not 0 < wall_mm < height / 2:
+        raise ValueError("The wall must be positive and thinner than half the height")
+    radii = [r for r, _ in points]
+    heights = [z for _, z in points]
+    # The floor ends where the inner wall starts: the outer radius at that height.
+    inner = [(np.interp(wall_mm, heights, radii) - wall_mm, wall_mm)]
+    inner += [(r - wall_mm, z) for r, z in points if z > wall_mm]
+    if min(r for r, _ in inner) < 1:
+        raise ValueError("The wall is too thick for the narrowest part of the object")
+    return [(0.0, 0.0), *points, *reversed(inner), (0.0, wall_mm)]
+
+
 def sculta_script(
-    points: list[tuple[float, float]], colour: tuple[float, float, float] | None = None
+    points: list[tuple[float, float]],
+    colour: tuple[float, float, float] | None = None,
+    wall_mm: float | None = None,
 ) -> str:
     """Write the program that spins the outline around the vertical axis."""
-    # Both ends go back to the axis (radius 0), so the base and the top are closed.
-    outline = [(0.0, points[0][1]), *points, (0.0, points[-1][1])]
+    if wall_mm is None:
+        # Both ends go back to the axis (radius 0), so the base and the top are closed.
+        outline = [(0.0, points[0][1]), *points, (0.0, points[-1][1])]
+    else:
+        outline = hollow_outline(points, wall_mm)
     pairs = ", ".join(f"({r:.3f}, {z:.3f})" for r, z in outline)
     script = f'units("mm")\nshape = revolve([{pairs}], segs={SEGMENTS})'
     if colour is not None:
@@ -53,9 +80,10 @@ def build_glb(
     height_mm: float,
     output: Path,
     colour: tuple[float, float, float] | None = None,
+    wall_mm: float | None = None,
 ) -> Path:
     """Export the solid as a GLB file, in metres as the format requires."""
-    script = sculta_script(to_millimetres(profile, height_mm), colour)
+    script = sculta_script(to_millimetres(profile, height_mm), colour, wall_mm)
     node = shutil.which("node")
     cli = Path(os.environ.get("SCULTA_CLI", _DEFAULT_CLI))
     if node is None or not cli.is_file():
