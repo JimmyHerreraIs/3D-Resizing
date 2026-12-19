@@ -5,6 +5,10 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-19
+
+More output formats: 3MF for 3D printing and the flat outline as SVG and DXF.
+
 ### Added
 
 - Each model folder now also has a 3MF file, the modern format for 3D printing: it
@@ -124,6 +128,7 @@ true-to-size GLB.
 - Sizes were checked on a drawn bottle with known dimensions (error under 1%),
   not yet against a ruler on a real object.
 
-[Unreleased]: https://github.com/JimmyHerreraIs/3D-Resizing/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/JimmyHerreraIs/3D-Resizing/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/JimmyHerreraIs/3D-Resizing/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/JimmyHerreraIs/3D-Resizing/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/JimmyHerreraIs/3D-Resizing/releases/tag/v0.1.0

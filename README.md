@@ -4,8 +4,9 @@ Turn a product photo and its real height into a true-to-size 3D model.
 
 English · [Español](README.es.md)
 
-> **Status: v0.2.0.** A local tool: one command to install, a file picker, the
-> model as GLB, OBJ and STL at real size, and a local page to look at it. See the
+> **Status: v0.3.0.** A local tool: one command to install, a file picker, the
+> model as GLB, OBJ, STL and 3MF plus the flat outline as SVG and DXF, all at real
+> size, and a local page to look at it. See the
 > [known limits](CHANGELOG.md).
 
 ## The problem
@@ -106,8 +107,8 @@ shaped vase, for example) comes out as a solid round one.
 |---|---|
 | v0.1 (done) | Photo and height to a true-to-size GLB of a round object |
 | v0.2 (done) | Local tool: one-command install, file picker, GLB, OBJ and STL, local viewer |
-| v0.3 | More outputs (3MF, SVG and DXF profile, done in the code), boxes and product labels |
-| v0.4 | Surface relief described by a vision model |
+| v0.3 (done) | More outputs: 3MF for 3D printing, SVG and DXF outline |
+| v0.4 | Boxes and product labels, and surface relief described by a vision model |
 | v0.5 | Free-form objects through a generative model |
 | Later | Web demo with augmented reality (needs USDZ for iPhone) |
 
