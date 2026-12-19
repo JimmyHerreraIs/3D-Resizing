@@ -160,14 +160,17 @@ def test_the_folder_gets_the_files_and_says_what_each_is_for(monkeypatch, tmp_pa
     assert sorted(path.name for path in folder.iterdir()) == [
         "model.json",
         "vase.3mf",
+        "vase.dxf",
         "vase.glb",
         "vase.mtl",
         "vase.obj",
         "vase.stl",
+        "vase.svg",
     ]
     out = capsys.readouterr().out
     assert "vase.stl  to 3D print" in out
     assert "vase.3mf  to 3D print with colour" in out
+    assert "vase.svg  flat outline" in out and "vase.dxf  flat outline" in out
     assert "vase.obj  to edit" in out
 
 

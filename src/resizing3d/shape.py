@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+from resizing3d.flat import profile_polygon, write_dxf, write_svg
 from resizing3d.mesh import (
     MeshError,
     is_closed,
@@ -111,9 +112,10 @@ def build_model(
     colour: tuple[float, float, float] | None = None,
     wall_mm: float | None = None,
 ) -> dict[str, Path]:
-    """Write the model in a folder as GLB, OBJ and STL, all named after the folder."""
+    """Write the model in a folder: 3D files and flat outline, all named after the folder."""
     folder = Path(folder).resolve()
     vertices, normals, triangles = build_mesh(profile, height_mm, wall_mm)
+    polygon = profile_polygon(to_millimetres(profile, height_mm), wall_mm)
     try:
         files = {
             "glb": write_glb(folder / f"{folder.name}.glb", vertices, normals, triangles, colour),
@@ -122,6 +124,8 @@ def build_model(
             "3mf": write_3mf(
                 folder / f"{folder.name}.3mf", vertices, triangles, colour, folder.name
             ),
+            "svg": write_svg(folder / f"{folder.name}.svg", polygon),
+            "dxf": write_dxf(folder / f"{folder.name}.dxf", polygon),
         }
     except MeshError as error:
         raise ShapeError(str(error)) from error

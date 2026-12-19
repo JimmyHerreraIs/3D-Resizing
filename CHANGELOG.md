@@ -13,6 +13,14 @@ the project uses [Semantic Versioning](https://semver.org/).
   rebuilt when the height changes. It is checked with the official `lib3mf` reader and
   `trimesh`: a closed, oriented mesh with the same volume as the STL.
 
+- Each model folder now also has the flat outline of the object at real size as
+  `.svg` and `.dxf`, in millimetres: the front view, both sides, with the axis at x = 0
+  and the base on y = 0. A hollow model gives its cross section, with the wall and the
+  floor. They are plain text written with the standard library, for laser cutting, CNC,
+  templates and CAD, and are rebuilt when the height changes. They are checked with
+  `ezdxf` (DXF, no audit errors, unit millimetres) and `svgelements` (SVG), which agree
+  with the STL on the size.
+
 ## [0.2.0] - 2026-12-18
 
 A local tool: one command to install, a file picker, the model in a folder as GLB,

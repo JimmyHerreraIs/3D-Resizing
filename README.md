@@ -55,18 +55,17 @@ them are at real size.
 | `vase.obj` + `vase.mtl` | metres | Editing the shape and the colour | Blender, MeshLab, Maya, 3ds Max, Cinema 4D, ZBrush |
 | `vase.stl` | millimetres, standing up | 3D printing | Slicers such as PrusaSlicer, Cura, Bambu Studio and OrcaSlicer. It has no colour |
 | `vase.3mf` | millimetres, standing up | 3D printing, better than STL: it says its unit and keeps the colour of the photo | PrusaSlicer, Cura, Bambu Studio, OrcaSlicer, Windows 3D Builder |
+| `vase.svg` | millimetres, flat | The outline seen from the front at real size (a hollow model gives its cross section, with the wall) | Inkscape, Illustrator, LightBurn (laser cutting), any browser |
+| `vase.dxf` | millimetres, flat | The same outline for CAD and CNC | AutoCAD, LibreCAD, Fusion, LightBurn |
 | `vase-photo.*` | | A copy of your photo, shown next to the model | The viewer |
 | `model.json` | | The measured outline in numbers (never the photo), to change the height later | The viewer's **Regenerate** button |
 
-**Planned for v0.3** (not available yet; the 3MF above is already there):
-
-| File | What it is for | Where you can use it |
-|---|---|---|
-| `vase.svg` and `vase.dxf` | The flat outline at real size: laser cutting, CNC, templates, a sketch for CAD | Inkscape, Illustrator, LightBurn, AutoCAD, LibreCAD, Fusion |
+The flat outline has the axis of the object at x = 0 and the base on y = 0. It is
+useful for laser cutting, CNC, templates, packaging design and as a first sketch in CAD.
 
 The lists name programs that read these formats. The files are checked with the
-Khronos glTF validator (GLB), with the official `lib3mf` reader (3MF) and with
-`trimesh` (all of them); they have not been opened by hand in each program yet. Augmented reality on iPhone needs USDZ, which comes with the web demo.
+Khronos glTF validator (GLB), with the official `lib3mf` reader (3MF), with `ezdxf` (DXF) and
+`svgelements` (SVG), and with `trimesh` (the 3D ones); they have not been opened by hand in each program yet. Augmented reality on iPhone needs USDZ, which comes with the web demo.
 
 ## Look at it in your browser
 
@@ -84,7 +83,7 @@ sent anywhere. Opening a model only shows it: nothing is changed.
 ## Change the height
 
 Typed the wrong height? Under the photo, the page shows the current height. Write a
-new one, choose mm, cm, m or in, and press **Regenerate**: the GLB, OBJ and STL are
+new one, choose mm, cm, m or in, and press **Regenerate**: all the files are
 built again at that height, without choosing the photo again. This **replaces** the
 files: the previous height is not kept, so copy the folder first if you want both. A
 hollow model keeps its wall thickness in millimetres, so a taller object is taller,
@@ -107,7 +106,7 @@ shaped vase, for example) comes out as a solid round one.
 |---|---|
 | v0.1 (done) | Photo and height to a true-to-size GLB of a round object |
 | v0.2 (done) | Local tool: one-command install, file picker, GLB, OBJ and STL, local viewer |
-| v0.3 | More outputs (3MF, SVG and DXF profile), boxes and product labels |
+| v0.3 | More outputs (3MF, SVG and DXF profile, done in the code), boxes and product labels |
 | v0.4 | Surface relief described by a vision model |
 | v0.5 | Free-form objects through a generative model |
 | Later | Web demo with augmented reality (needs USDZ for iPhone) |
