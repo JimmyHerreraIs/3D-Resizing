@@ -7,7 +7,9 @@ next one. Everything here works in millimetres until the file is written.
 
 import json
 import struct
+import zipfile
 from pathlib import Path
+from xml.sax.saxutils import quoteattr
 
 import numpy as np
 
@@ -223,13 +225,18 @@ def write_glb(
     return out
 
 
-def write_stl(path: Path, vertices_mm: np.ndarray, triangles: np.ndarray) -> Path:
-    """Write the mesh as a binary STL, in millimetres and standing up (Z is vertical).
+def _standing(vertices_mm: np.ndarray) -> np.ndarray:
+    """Turn the mesh from Y up to Z up, so it stands on the bed of a printer.
 
-    Slicers expect Z up and millimetres, while the mesh uses Y up. Turning the model a
-    quarter turn around X puts the base on the bed: (x, y, z) becomes (x, -z, y).
+    Slicers expect Z up, while the mesh uses Y up. A quarter turn around X does it:
+    (x, y, z) becomes (x, -z, y). It is a rotation, so faces keep pointing outward.
     """
-    standing = np.column_stack([vertices_mm[:, 0], -vertices_mm[:, 2], vertices_mm[:, 1]])
+    return np.column_stack([vertices_mm[:, 0], -vertices_mm[:, 2], vertices_mm[:, 1]])
+
+
+def write_stl(path: Path, vertices_mm: np.ndarray, triangles: np.ndarray) -> Path:
+    """Write the mesh as a binary STL, in millimetres and standing up (Z is vertical)."""
+    standing = _standing(vertices_mm)
     corners = standing[triangles].astype("<f4")  # (faces, 3 corners, xyz)
     normal = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
     length = np.linalg.norm(normal, axis=1)[:, None]
@@ -269,4 +276,75 @@ def write_obj(
     # Faces name a position and a normal by number, counting from 1.
     lines += [f"f {a}//{a} {b}//{b} {c}//{c}" for a, b, c in triangles.astype(int) + 1]
     out.write_text("\n".join(lines) + "\n", "utf-8")
+    return out
+
+
+_3MF_TYPES = """<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>
+</Types>
+"""
+_3MF_RELS = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n'
+    '<Relationship Target="/3D/3dmodel.model" Id="rel0" '
+    'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n'
+    "</Relationships>\n"
+)
+
+
+def write_3mf(
+    path: Path,
+    vertices_mm: np.ndarray,
+    triangles: np.ndarray,
+    colour: tuple[float, float, float] | None = None,
+    title: str = "model",
+) -> Path:
+    """Write the mesh as a 3MF, the modern format for 3D printing.
+
+    Unlike an STL it says its unit (millimetres) and can carry the colour, so a slicer
+    gets the real size and the colour of the photo without guessing. It is a ZIP of a few
+    XML files, so the standard library is enough. The model stands on the bed, like the STL.
+    """
+    # A 3MF mesh is checked by vertex number: the two rings of a sharp corner (made for
+    # the normals, which this format does not use) must be one set of vertices again.
+    standing = _standing(vertices_mm)
+    unique, inverse = np.unique(np.round(standing, 6), axis=0, return_inverse=True)
+    faces = inverse.reshape(-1)[triangles]
+    vertices = "\n".join(f'<vertex x="{x:.6f}" y="{y:.6f}" z="{z:.6f}"/>' for x, y, z in unique)
+    triangle_list = "\n".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in faces)
+    material, reference = "", ""
+    if colour is not None:
+        red, green, blue = (round(min(max(c, 0.0), 1.0) * 255) for c in colour)
+        material = (
+            f'<basematerials id="1"><base name="photo" displaycolor="#{red:02X}{green:02X}'
+            f'{blue:02X}"/></basematerials>\n'
+        )
+        reference = ' pid="1" pindex="0"'
+    model = f"""<?xml version="1.0" encoding="UTF-8"?>
+<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
+<metadata name="Title">{quoteattr(title)[1:-1]}</metadata>
+<metadata name="Application">resizing3d</metadata>
+<resources>
+{material}<object id="2" type="model"{reference}>
+<mesh>
+<vertices>
+{vertices}
+</vertices>
+<triangles>
+{triangle_list}
+</triangles>
+</mesh>
+</object>
+</resources>
+<build><item objectid="2"/></build>
+</model>
+"""
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as package:
+        package.writestr("[Content_Types].xml", _3MF_TYPES)
+        package.writestr("_rels/.rels", _3MF_RELS)
+        package.writestr("3D/3dmodel.model", model)
     return out

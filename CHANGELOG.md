@@ -5,6 +5,14 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Each model folder now also has a 3MF file, the modern format for 3D printing: it
+  says its unit (millimetres) and keeps the colour of the photo, so a slicer gets the
+  real size and the colour without guessing. It stands on the bed like the STL, and is
+  rebuilt when the height changes. It is checked with the official `lib3mf` reader and
+  `trimesh`: a closed, oriented mesh with the same volume as the STL.
+
 ## [0.2.0] - 2026-12-18
 
 A local tool: one command to install, a file picker, the model in a folder as GLB,

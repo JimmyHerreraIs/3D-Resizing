@@ -54,19 +54,19 @@ formatos. Todos están a tamaño real.
 | `florero.glb` | metros | La web y la realidad aumentada | Páginas web y tiendas (`<model-viewer>`, Three.js, medios 3D de Shopify), realidad aumentada en Android (Google Scene Viewer), Blender, Godot |
 | `florero.obj` + `florero.mtl` | metros | Editar la forma y el color | Blender, MeshLab, Maya, 3ds Max, Cinema 4D, ZBrush |
 | `florero.stl` | milímetros, de pie | Imprimir en 3D | Laminadores como PrusaSlicer, Cura, Bambu Studio y OrcaSlicer. No lleva color |
+| `florero.3mf` | milímetros, de pie | Imprimir en 3D, mejor que el STL: dice su unidad y conserva el color de la foto | PrusaSlicer, Cura, Bambu Studio, OrcaSlicer, 3D Builder de Windows |
 | `florero-photo.*` | | Una copia de tu foto, que se muestra junto al modelo | El visor |
 | `model.json` | | El contorno medido en números (nunca la foto), para cambiar la altura después | El botón **Volver a generar** del visor |
 
-**Previstos para la v0.3** (todavía no existen):
+**Previstos para la v0.3** (todavía no existen; el 3MF de arriba ya está):
 
 | Archivo | Para qué sirve | Dónde se puede usar |
 |---|---|---|
-| `florero.3mf` | Imprimir en 3D, mejor que el STL: conserva los milímetros y el color | PrusaSlicer, Cura, Bambu Studio, OrcaSlicer, 3D Builder de Windows |
 | `florero.svg` y `florero.dxf` | El contorno plano a tamaño real: corte láser, CNC, plantillas, un boceto para CAD | Inkscape, Illustrator, LightBurn, AutoCAD, LibreCAD, Fusion |
 
 Las listas nombran programas que leen estos formatos. Los archivos se comprobaron
-con el validador de glTF de Khronos y con `trimesh`; todavía no se abrieron a mano
-en cada programa. La realidad aumentada en iPhone necesita USDZ, que llegará con la
+con el validador de glTF de Khronos (GLB), con el lector oficial `lib3mf` (3MF) y
+con `trimesh` (todos); todavía no se abrieron a mano en cada programa. La realidad aumentada en iPhone necesita USDZ, que llegará con la
 demo web.
 
 ## Míralo en tu navegador

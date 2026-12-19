@@ -192,3 +192,19 @@ def test_a_wall_that_no_longer_fits_the_new_height_is_refused_and_nothing_change
 
     assert files["glb"].read_bytes() == before
     assert load_recipe(folder)["height_mm"] == 300
+
+
+def test_changing_the_height_rebuilds_the_3mf_too(tmp_path):
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    folder = tmp_path / "vase"
+    files = build_model(cylinder(), 300, folder)
+
+    regenerate(folder, 600)
+
+    with zipfile.ZipFile(files["3mf"]) as package:
+        root = ET.fromstring(package.read("3D/3dmodel.model"))
+    ns = {"m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"}
+    heights = [float(v.get("z")) for v in root.iterfind(".//m:vertex", ns)]
+    assert max(heights) == pytest.approx(600, abs=1e-3)

@@ -11,7 +11,15 @@ from pathlib import Path
 
 import numpy as np
 
-from resizing3d.mesh import MeshError, is_closed, revolve, write_glb, write_obj, write_stl
+from resizing3d.mesh import (
+    MeshError,
+    is_closed,
+    revolve,
+    write_3mf,
+    write_glb,
+    write_obj,
+    write_stl,
+)
 from resizing3d.profile import Profile, smooth
 
 RECIPE = "model.json"  # what is needed to build the model again at another height
@@ -111,6 +119,9 @@ def build_model(
             "glb": write_glb(folder / f"{folder.name}.glb", vertices, normals, triangles, colour),
             "obj": write_obj(folder / f"{folder.name}.obj", vertices, normals, triangles, colour),
             "stl": write_stl(folder / f"{folder.name}.stl", vertices, triangles),
+            "3mf": write_3mf(
+                folder / f"{folder.name}.3mf", vertices, triangles, colour, folder.name
+            ),
         }
     except MeshError as error:
         raise ShapeError(str(error)) from error
