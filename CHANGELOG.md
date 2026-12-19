@@ -5,8 +5,16 @@ the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-19
+
+More output formats: 3MF for 3D printing and the flat outline as SVG and DXF.
+
 ### Added
 
+- The package says who wrote it and under which license: author, MIT license and
+  project links in its metadata, with the `LICENSE` and the third-party notices inside
+  the installed package. The READMEs state the copyright and that the software is
+  provided without warranty.
 - Each model folder now also has a 3MF file, the modern format for 3D printing: it
   says its unit (millimetres) and keeps the colour of the photo, so a slicer gets the
   real size and the colour without guessing. It stands on the bed like the STL, and is
@@ -124,6 +132,7 @@ true-to-size GLB.
 - Sizes were checked on a drawn bottle with known dimensions (error under 1%),
   not yet against a ruler on a real object.
 
-[Unreleased]: https://github.com/JimmyHerreraIs/3D-Resizing/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/JimmyHerreraIs/3D-Resizing/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/JimmyHerreraIs/3D-Resizing/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/JimmyHerreraIs/3D-Resizing/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/JimmyHerreraIs/3D-Resizing/releases/tag/v0.1.0

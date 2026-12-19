@@ -4,9 +4,9 @@ Convierte la foto de un producto y su altura real en un modelo 3D a tamaño real
 
 [English](README.md) · Español
 
-> **Estado: v0.2.0.** Una herramienta local: un comando para instalar, un selector
-> de archivos, el modelo en GLB, OBJ y STL a tamaño real, y una página local para
-> verlo. Mira los [límites conocidos](CHANGELOG.md).
+> **Estado: v0.3.0.** Una herramienta local: un comando para instalar, un selector
+> de archivos, el modelo en GLB, OBJ, STL y 3MF más el contorno plano en SVG y DXF,
+> todo a tamaño real, y una página local para verlo. Mira los [límites conocidos](CHANGELOG.md).
 
 ## El problema
 
@@ -109,8 +109,8 @@ uno redondo y macizo.
 |---|---|
 | v0.1 (hecho) | De foto y altura a un GLB a tamaño real de un objeto redondo |
 | v0.2 (hecho) | Herramienta local: instalación en un comando, selector de archivo, GLB, OBJ y STL, visor local |
-| v0.3 | Más salidas (3MF, perfil en SVG y DXF, hecho en el código), cajas y etiquetas |
-| v0.4 | Relieve descrito por un modelo de visión |
+| v0.3 (hecho) | Más salidas: 3MF para imprimir en 3D, contorno en SVG y DXF |
+| v0.4 | Cajas y etiquetas de producto, y relieve descrito por un modelo de visión |
 | v0.5 | Objetos libres con un modelo generativo |
 | Más adelante | Demo web con realidad aumentada (necesita USDZ para iPhone) |
 
@@ -127,4 +127,8 @@ lee [SECURITY.md](SECURITY.md).
 
 ## Licencia
 
-[MIT](LICENSE)
+[MIT](LICENSE), Copyright (c) 2026 Jimmy Herrera. Cualquiera puede usarlo, modificarlo y
+venderlo, siempre que conserve el aviso de copyright y el texto de la licencia. El
+software se ofrece "tal cual", sin garantía de ningún tipo: el autor no responde por
+reclamos ni daños que resulten de usarlo. Las licencias de las partes de terceros están
+en [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

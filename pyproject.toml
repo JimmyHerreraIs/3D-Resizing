@@ -4,10 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "resizing3d"
-version = "0.2.0"
+version = "0.3.0"
 description = "Turn a product photo and its real height into a true-to-size 3D model"
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE", "THIRD-PARTY-NOTICES.md"]
+authors = [{ name = "Jimmy Herrera" }]
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=2",
@@ -15,6 +17,11 @@ dependencies = [
     # LayerKit is installed from a pinned Git commit.
     "layerkit @ git+https://github.com/JimmyHerreraIs/layerkit.git@d298655715e29009ea7879b48741020e52c955ac",
 ]
+
+[project.urls]
+Homepage = "https://github.com/JimmyHerreraIs/3D-Resizing"
+Issues = "https://github.com/JimmyHerreraIs/3D-Resizing/issues"
+Changelog = "https://github.com/JimmyHerreraIs/3D-Resizing/blob/main/CHANGELOG.md"
 
 [project.scripts]
 resizing3d = "resizing3d.cli:main"
