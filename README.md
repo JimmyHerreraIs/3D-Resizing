@@ -9,6 +9,11 @@ English · [Español](README.es.md)
 > size, and a local page to look at it. See the
 > [known limits](CHANGELOG.md).
 
+![The viewer: the photo of a water bottle on the left and its true-to-size 3D model on the right](docs/images/viewer.png)
+
+The local viewer: your photo next to the model, which you can rotate and zoom. The
+labels follow the language of your browser.
+
 ## The problem
 
 A shop wants customers to see a vase or a bottle on their own table before

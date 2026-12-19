@@ -8,6 +8,11 @@ Convierte la foto de un producto y su altura real en un modelo 3D a tamaño real
 > de archivos, el modelo en GLB, OBJ, STL y 3MF más el contorno plano en SVG y DXF,
 > todo a tamaño real, y una página local para verlo. Mira los [límites conocidos](CHANGELOG.md).
 
+![El visor: la foto de una botella de agua a la izquierda y su modelo 3D a tamaño real a la derecha](docs/images/viewer.png)
+
+El visor local: tu foto junto al modelo, que puedes girar y acercar. Los textos siguen
+el idioma de tu navegador.
+
 ## El problema
 
 Una tienda quiere que sus clientes vean un florero o una botella sobre su
