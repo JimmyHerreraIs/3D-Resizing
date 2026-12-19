@@ -151,7 +151,7 @@ def test_a_picker_that_cannot_open_is_reported(monkeypatch, capsys):
     assert "photo path" in capsys.readouterr().err
 
 
-def test_the_folder_gets_the_three_files_and_says_what_each_is_for(monkeypatch, tmp_path, capsys):
+def test_the_folder_gets_the_files_and_says_what_each_is_for(monkeypatch, tmp_path, capsys):
     use_mask(monkeypatch, round_mask())
     folder = tmp_path / "vase"
 
@@ -159,6 +159,7 @@ def test_the_folder_gets_the_three_files_and_says_what_each_is_for(monkeypatch, 
 
     assert sorted(path.name for path in folder.iterdir()) == [
         "model.json",
+        "vase.3mf",
         "vase.glb",
         "vase.mtl",
         "vase.obj",
@@ -166,6 +167,7 @@ def test_the_folder_gets_the_three_files_and_says_what_each_is_for(monkeypatch, 
     ]
     out = capsys.readouterr().out
     assert "vase.stl  to 3D print" in out
+    assert "vase.3mf  to 3D print with colour" in out
     assert "vase.obj  to edit" in out
 
 

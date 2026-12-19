@@ -1,4 +1,6 @@
 import struct
+import xml.etree.ElementTree as ET
+import zipfile
 
 import numpy as np
 import pytest
@@ -8,6 +10,7 @@ from resizing3d.mesh import (
     is_closed,
     revolve,
     volume,
+    write_3mf,
     write_glb,
     write_obj,
     write_stl,
@@ -154,3 +157,76 @@ def test_an_obj_without_colour_has_no_material_file(tmp_path):
     write_obj(tmp_path / "plain.obj", vertices, normals, triangles)
 
     assert not (tmp_path / "plain.mtl").exists()
+
+
+NS = {"m": "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"}
+
+
+def read_3mf(path):
+    """Read a 3MF back: the model element, its vertices and its triangles."""
+    with zipfile.ZipFile(path) as package:
+        names = package.namelist()
+        root = ET.fromstring(package.read("3D/3dmodel.model"))
+    vertices = np.array(
+        [[float(v.get(axis)) for axis in "xyz"] for v in root.iterfind(".//m:vertex", NS)]
+    )
+    faces = np.array(
+        [[int(t.get(k)) for k in ("v1", "v2", "v3")] for t in root.iterfind(".//m:triangle", NS)]
+    )
+    return names, root, vertices, faces
+
+
+def test_the_3mf_says_millimetres_and_is_a_closed_mesh_standing_up(tmp_path):
+    vertices, _, triangles = revolve(CYLINDER)
+    path = write_3mf(tmp_path / "cylinder.3mf", vertices, triangles, title="cylinder")
+
+    names, root, points, faces = read_3mf(path)
+
+    assert names[0] == "[Content_Types].xml"  # the package starts with its list of types
+    assert {"_rels/.rels", "3D/3dmodel.model"} <= set(names)
+    assert root.get("unit") == "millimeter"
+    assert points[:, 2].min() == pytest.approx(0, abs=1e-4)  # Z up, on the bed
+    assert points[:, 2].max() == pytest.approx(100, abs=1e-4)
+    assert np.ptp(points[:, 0]) == pytest.approx(80, abs=1e-3)
+    assert is_closed(points, faces)
+    assert volume(points, faces) == pytest.approx(volume(vertices, triangles), rel=1e-6)
+
+
+def test_the_3mf_has_the_same_triangles_as_the_stl_and_joins_the_shared_vertices(tmp_path):
+    vertices, _, triangles = revolve(CYLINDER)
+
+    _, _, points, faces = read_3mf(write_3mf(tmp_path / "c.3mf", vertices, triangles))
+    stl_corners, _ = read_stl(write_stl(tmp_path / "c.stl", vertices, triangles))
+
+    assert len(faces) == len(stl_corners) == len(triangles)
+    # The two rings of every sharp corner were made for the normals: here they are one.
+    assert len(points) < len(vertices)
+    assert np.allclose(points[faces], stl_corners, atol=1e-3)
+
+
+def test_the_3mf_carries_the_colour_of_the_photo(tmp_path):
+    vertices, _, triangles = revolve(CYLINDER)
+
+    _, root, _, _ = read_3mf(
+        write_3mf(tmp_path / "c.3mf", vertices, triangles, colour=(1.0, 0.5, 0.0))
+    )
+
+    base = root.find(".//m:basematerials/m:base", NS)
+    assert base.get("displaycolor") == "#FF8000"  # screen colour, as the photo gave it
+    assert root.find(".//m:object", NS).get("pid") == "1"
+
+
+def test_without_a_colour_the_3mf_has_no_material(tmp_path):
+    vertices, _, triangles = revolve(CYLINDER)
+
+    _, root, _, _ = read_3mf(write_3mf(tmp_path / "c.3mf", vertices, triangles))
+
+    assert root.find(".//m:basematerials", NS) is None
+
+
+def test_a_title_with_special_characters_stays_valid_xml(tmp_path):
+    vertices, _, triangles = revolve(CYLINDER)
+
+    _, root, _, _ = read_3mf(write_3mf(tmp_path / "c.3mf", vertices, triangles, title='a<b>&"c"'))
+
+    assert root.find("m:metadata", NS).text == 'a<b>&"c"'

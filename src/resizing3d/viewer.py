@@ -31,12 +31,14 @@ USES = {
     ".obj": ("obj", "to edit in Blender or other programs (metres)"),
     ".mtl": ("mtl", "colour of the model for the OBJ"),
     ".stl": ("stl", "to 3D print (millimetres, standing up)"),
+    ".3mf": ("3mf", "to 3D print with colour and units (millimetres, standing up)"),
 }
 TYPES = {
     ".glb": "model/gltf-binary",
     ".obj": "text/plain; charset=utf-8",
     ".mtl": "text/plain; charset=utf-8",
     ".stl": "model/stl",
+    ".3mf": "model/3mf",
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",
     ".png": "image/png",

@@ -60,7 +60,7 @@ def test_the_page_shows_the_name_the_size_and_both_panels(server):
     assert "<h1>vase</h1>" in page
     assert "300 mm high · 150 mm wide" in page
     assert 'src="/vase.glb"' in page and 'src="/vase-photo.png"' in page
-    assert "vase.stl" in page and "notes.txt" not in page
+    assert "vase.stl" in page and "vase.3mf" in page and "notes.txt" not in page
 
 
 def test_the_model_and_the_viewer_are_served_without_the_internet(server, tmp_path):

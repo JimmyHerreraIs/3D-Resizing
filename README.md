@@ -54,19 +54,19 @@ them are at real size.
 | `vase.glb` | metres | The web and augmented reality | Web pages and shops (`<model-viewer>`, Three.js, Shopify 3D media), augmented reality on Android (Google Scene Viewer), Blender, Godot |
 | `vase.obj` + `vase.mtl` | metres | Editing the shape and the colour | Blender, MeshLab, Maya, 3ds Max, Cinema 4D, ZBrush |
 | `vase.stl` | millimetres, standing up | 3D printing | Slicers such as PrusaSlicer, Cura, Bambu Studio and OrcaSlicer. It has no colour |
+| `vase.3mf` | millimetres, standing up | 3D printing, better than STL: it says its unit and keeps the colour of the photo | PrusaSlicer, Cura, Bambu Studio, OrcaSlicer, Windows 3D Builder |
 | `vase-photo.*` | | A copy of your photo, shown next to the model | The viewer |
 | `model.json` | | The measured outline in numbers (never the photo), to change the height later | The viewer's **Regenerate** button |
 
-**Planned for v0.3** (not available yet):
+**Planned for v0.3** (not available yet; the 3MF above is already there):
 
 | File | What it is for | Where you can use it |
 |---|---|---|
-| `vase.3mf` | 3D printing, better than STL: it keeps the millimetres and the colour | PrusaSlicer, Cura, Bambu Studio, OrcaSlicer, Windows 3D Builder |
 | `vase.svg` and `vase.dxf` | The flat outline at real size: laser cutting, CNC, templates, a sketch for CAD | Inkscape, Illustrator, LightBurn, AutoCAD, LibreCAD, Fusion |
 
 The lists name programs that read these formats. The files are checked with the
-Khronos glTF validator and with `trimesh`; they have not been opened by hand in each
-program yet. Augmented reality on iPhone needs USDZ, which comes with the web demo.
+Khronos glTF validator (GLB), with the official `lib3mf` reader (3MF) and with
+`trimesh` (all of them); they have not been opened by hand in each program yet. Augmented reality on iPhone needs USDZ, which comes with the web demo.
 
 ## Look at it in your browser
 

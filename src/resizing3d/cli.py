@@ -17,6 +17,7 @@ FILE_USES = {
     "glb": "for the web and augmented reality (metres)",
     "obj": "to edit in Blender or other programs (metres)",
     "stl": "to 3D print (millimetres, standing up)",
+    "3mf": "to 3D print with colour and units (millimetres, standing up)",
 }
 EXIT_ERROR = 1
 EXIT_NOT_ROUND = 3
