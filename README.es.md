@@ -127,4 +127,8 @@ lee [SECURITY.md](SECURITY.md).
 
 ## Licencia
 
-[MIT](LICENSE)
+[MIT](LICENSE), Copyright (c) 2026 Jimmy Herrera. Cualquiera puede usarlo, modificarlo y
+venderlo, siempre que conserve el aviso de copyright y el texto de la licencia. El
+software se ofrece "tal cual", sin garantía de ningún tipo: el autor no responde por
+reclamos ni daños que resulten de usarlo. Las licencias de las partes de terceros están
+en [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -125,4 +125,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), Copyright (c) 2026 Jimmy Herrera. Anyone may use, change and sell it,
+as long as the copyright notice and the license text are kept. The software is
+provided "as is", without warranty of any kind: the author is not liable for any
+claim or damage that comes from using it. The licenses of the third-party parts are
+in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

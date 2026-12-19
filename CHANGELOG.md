@@ -11,6 +11,10 @@ More output formats: 3MF for 3D printing and the flat outline as SVG and DXF.
 
 ### Added
 
+- The package says who wrote it and under which license: author, MIT license and
+  project links in its metadata, with the `LICENSE` and the third-party notices inside
+  the installed package. The READMEs state the copyright and that the software is
+  provided without warranty.
 - Each model folder now also has a 3MF file, the modern format for 3D printing: it
   says its unit (millimetres) and keeps the colour of the photo, so a slicer gets the
   real size and the colour without guessing. It stands on the bed like the STL, and is
