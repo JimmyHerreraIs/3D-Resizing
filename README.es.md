@@ -55,18 +55,17 @@ formatos. Todos están a tamaño real.
 | `florero.obj` + `florero.mtl` | metros | Editar la forma y el color | Blender, MeshLab, Maya, 3ds Max, Cinema 4D, ZBrush |
 | `florero.stl` | milímetros, de pie | Imprimir en 3D | Laminadores como PrusaSlicer, Cura, Bambu Studio y OrcaSlicer. No lleva color |
 | `florero.3mf` | milímetros, de pie | Imprimir en 3D, mejor que el STL: dice su unidad y conserva el color de la foto | PrusaSlicer, Cura, Bambu Studio, OrcaSlicer, 3D Builder de Windows |
+| `florero.svg` | milímetros, plano | El contorno visto de frente a tamaño real (un modelo hueco da su corte, con la pared) | Inkscape, Illustrator, LightBurn (corte láser), cualquier navegador |
+| `florero.dxf` | milímetros, plano | El mismo contorno para CAD y CNC | AutoCAD, LibreCAD, Fusion, LightBurn |
 | `florero-photo.*` | | Una copia de tu foto, que se muestra junto al modelo | El visor |
 | `model.json` | | El contorno medido en números (nunca la foto), para cambiar la altura después | El botón **Volver a generar** del visor |
 
-**Previstos para la v0.3** (todavía no existen; el 3MF de arriba ya está):
-
-| Archivo | Para qué sirve | Dónde se puede usar |
-|---|---|---|
-| `florero.svg` y `florero.dxf` | El contorno plano a tamaño real: corte láser, CNC, plantillas, un boceto para CAD | Inkscape, Illustrator, LightBurn, AutoCAD, LibreCAD, Fusion |
+El contorno plano tiene el eje del objeto en x = 0 y la base en y = 0. Sirve para
+corte láser, CNC, plantillas, diseño de empaques y como primer boceto en CAD.
 
 Las listas nombran programas que leen estos formatos. Los archivos se comprobaron
-con el validador de glTF de Khronos (GLB), con el lector oficial `lib3mf` (3MF) y
-con `trimesh` (todos); todavía no se abrieron a mano en cada programa. La realidad aumentada en iPhone necesita USDZ, que llegará con la
+con el validador de glTF de Khronos (GLB), con el lector oficial `lib3mf` (3MF), con `ezdxf` (DXF) y
+`svgelements` (SVG), y con `trimesh` (los 3D); todavía no se abrieron a mano en cada programa. La realidad aumentada en iPhone necesita USDZ, que llegará con la
 demo web.
 
 ## Míralo en tu navegador
@@ -85,7 +84,7 @@ lado. Abrir un modelo solo lo muestra: no cambia nada.
 ## Cambiar la altura
 
 ¿Escribiste mal la altura? Bajo la foto, la página muestra la altura actual. Escribe
-una nueva, elige mm, cm, m o in y pulsa **Volver a generar**: el GLB, el OBJ y el STL
+una nueva, elige mm, cm, m o in y pulsa **Volver a generar**: todos los archivos
 se construyen de nuevo con esa altura, sin elegir otra vez la foto. Esto **reemplaza**
 los archivos: la altura anterior no se conserva, así que copia la carpeta antes si
 quieres tener las dos. Un modelo hueco conserva el grosor de sus paredes en
@@ -110,7 +109,7 @@ uno redondo y macizo.
 |---|---|
 | v0.1 (hecho) | De foto y altura a un GLB a tamaño real de un objeto redondo |
 | v0.2 (hecho) | Herramienta local: instalación en un comando, selector de archivo, GLB, OBJ y STL, visor local |
-| v0.3 | Más salidas (3MF, perfil en SVG y DXF), cajas y etiquetas |
+| v0.3 | Más salidas (3MF, perfil en SVG y DXF, hecho en el código), cajas y etiquetas |
 | v0.4 | Relieve descrito por un modelo de visión |
 | v0.5 | Objetos libres con un modelo generativo |
 | Más adelante | Demo web con realidad aumentada (necesita USDZ para iPhone) |

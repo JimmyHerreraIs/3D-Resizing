@@ -32,6 +32,8 @@ USES = {
     ".mtl": ("mtl", "colour of the model for the OBJ"),
     ".stl": ("stl", "to 3D print (millimetres, standing up)"),
     ".3mf": ("3mf", "to 3D print with colour and units (millimetres, standing up)"),
+    ".svg": ("svg", "flat outline at real size, for laser cutting and design (millimetres)"),
+    ".dxf": ("dxf", "flat outline at real size, for CAD and CNC (millimetres)"),
 }
 TYPES = {
     ".glb": "model/gltf-binary",
@@ -39,6 +41,8 @@ TYPES = {
     ".mtl": "text/plain; charset=utf-8",
     ".stl": "model/stl",
     ".3mf": "model/3mf",
+    ".svg": "image/svg+xml",
+    ".dxf": "application/dxf",
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",
     ".png": "image/png",
